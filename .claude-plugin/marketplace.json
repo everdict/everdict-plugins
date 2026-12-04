@@ -1,0 +1,16 @@
+{
+  "name": "everdict",
+  "owner": {
+    "name": "Everdict"
+  },
+  "description": "Everdict for Claude Code: your workspace's products, evaluations, verdicts, issues and knowledge, in any session.",
+  "plugins": [
+    {
+      "name": "everdict",
+      "source": "./plugins/everdict",
+      "description": "Connects a Claude Code session to your Everdict workspace over MCP with a personal API key, and teaches it how to evaluate an agent, compare two evaluations and file what it found.",
+      "category": "development",
+      "keywords": ["everdict", "evaluation", "agent", "verdict", "mcp"]
+    }
+  ]
+}

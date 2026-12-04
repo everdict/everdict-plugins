@@ -1,0 +1,12 @@
+{
+  "name": "everdict-plugins",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check.mjs && claude plugin validate .",
+    "pin": "node scripts/pin.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

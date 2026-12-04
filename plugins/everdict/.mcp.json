@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "everdict": {
+      "type": "http",
+      "url": "${EVERDICT_MCP_URL}",
+      "headers": {
+        "Authorization": "Bearer ${EVERDICT_API_KEY}"
+      }
+    }
+  }
+}
