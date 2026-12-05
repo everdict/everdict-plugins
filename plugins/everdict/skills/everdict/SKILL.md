@@ -1,6 +1,6 @@
 ---
 name: everdict
-description: Work with the person's Everdict workspace through the `everdict` MCP server — who they are there, their products and the agents (compositions) that run them, evaluations and their case runs, verdicts between two evaluations, datasets and judges, issues and knowledge. Use when the person mentions Everdict, an evaluation, eval, verdict, scorecard, regression, benchmark, dataset, judge, composition or product in Everdict, asks whether their agent got better or worse, or asks to run, compare or look into an evaluation.
+description: Work with the person's Everdict workspace through the `everdict` MCP server — who they are there, their products and the agents (compositions) that run them, evaluations and their case runs, verdicts between two evaluations, datasets and judges, issues, evolution loops and knowledge. Use when the person mentions Everdict, an evaluation, eval, verdict, scorecard, regression, benchmark, dataset, judge, composition or product in Everdict, asks whether their agent got better or worse, or asks to run, compare or look into an evaluation, or to fix an issue through an evolution loop.
 ---
 
 # Everdict
@@ -62,6 +62,31 @@ ungraded. Same confirmation as an evaluation.
 **Write down what you found.** A failure worth fixing is `file_product_issue` with the product's id and, where it
 holds, the `revision`, the case `run` and the `verdict` it rests on, so the issue cites its evidence. Before starting
 work on a product, `get_task_context` with its anchors reads what the workspace already knows.
+
+## Fix through an evolution, and keep the issue's record
+An issue read on its own must say where it came from, which loop solved it and what landed.
+Until everdict-api records this by itself (EVO-11), this session records it, at each step:
+
+1. **Origin.** A new issue cites what it came from.
+   - Use `create_issue` with the owner's words as `requestSource`.
+   - Then `link_issue` to the issue, evaluation or commit it arose from. The `note` says how: "found while
+     deploying X", "seeded from X's round 1", "merged in from X".
+   - Group work by repository and code path, one issue per loop. Every loop costs a sandbox, a full gate run and
+     a review, so small issues are expensive.
+2. **Open.**
+   - Run `open_evolution`, then `set_issue_status` to in_progress with the evolution's id in the reason.
+   - A requirement gate must fail on the baseline and pass on a simulated fix before the loop opens.
+3. **Rounds.**
+   - `delegate_evolution_round` names its model.
+   - A known fix still goes through a delegated round. Its gates are what make it trustworthy.
+   - Read `list_evolution_gate_runs` and the diff before `review_evolution_round`.
+4. **Close.**
+   - `settle_evolution`, then `adopt`, then `get_adoption` until it has landed.
+   - Then `resolve_issue` with a note naming the evolution, round, model, gate run, PR and merged commit.
+   - An evolution that is `abandon_evolution`ed, or an issue cancelled as merged (`cancel_issue`), says where
+     the work went, and `link_issue` points there.
+5. **Waiting.** Gates, delegates and adoptions take minutes. Watch them in the background and keep answering the
+   person. Never hold the conversation in a polling loop.
 
 ## Rules
 - Reads run freely. A write — submitting or cancelling an evaluation, recording a verdict, registering a dataset or
