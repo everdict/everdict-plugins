@@ -11,6 +11,11 @@ A gate that asks "was it built?" passes code that is built wrong.
   agent, never the delegate. Derive them from the spec's failure modes: who could bypass what, what an error, a
   timeout, a restart, a race or a populated table does. Put the tests in the baseline. A gate holds them unchanged,
   for example by their sha256, and runs them. The platform proves them red on the baseline (prechecks).
+- **Protected tests must pass the repository's own checks before you freeze them.** Run its lint, unused-export
+  check and structure tests on the baseline, not only the formatter. In EVO-13's fix round, the frozen tests sat in
+  a folder the layout test refuses, ran past the line limit and had an unused export. That broke the lint gate and
+  the full-suite gate on the baseline, and the delegate could not fix them. Only the full-suite gate should fail on
+  the baseline, and only on your new tests' assertions.
 - **Test every gate script before opening the loop.** Run it once on a known-good tree and once on a known-bad tree.
   In EVO-13, one gate grepped the wrong directory and another matched the words "as any" in prose. The delegate
   spent turns fighting them.
