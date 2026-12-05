@@ -48,6 +48,12 @@ A gate that asks "was it built?" passes code that is built wrong.
 - When a turn runs long, read what it is doing (`read_delegation_timeline`). Steer it with `guide_delegate`, or
   stop it with `interrupt_delegate`.
 
+- **One supervisor per evolution.** Several sessions may act with the same key. Before you abandon, settle or
+  reopen an evolution you did not open in this session, read its live rounds and their latest review
+  (`get_evolution_round`, `get_delegation`). If a turn is running, or another session supervises the evolution, ask
+  that session first. In EVO-13, a second session abandoned a fix evolution mid-turn. It did not see the review that
+  had sent the delegate seven fixes, so the turn was lost.
+
 ## 4. Reviewing a round
 - **Read the diff, not only the report.** Use `list_evolution_gate_runs` for what the gates observed, and
   `get_evolution_round` for the round's record.
