@@ -76,10 +76,17 @@ Until everdict-api records this by itself (EVO-11), this session records it, at 
 2. **Open.**
    - Run `open_evolution`, then `set_issue_status` to in_progress with the evolution's id in the reason.
    - A requirement gate must fail on the baseline and pass on a simulated fix before the loop opens.
+   - Requirement gates test the spec's failure modes, and someone other than the delegate writes them. Try every
+     gate script on a good tree and on a bad tree before the loop opens.
 3. **Rounds.**
    - `delegate_evolution_round` names its model.
+   - The brief tells the delegate to follow the repository's own `CLAUDE.md` and verification skill, and to report
+     their checks. Never replace them with a shorter rule of your own.
    - A known fix still goes through a delegated round. Its gates are what make it trustworthy.
-   - Read `list_evolution_gate_runs` and the diff before `review_evolution_round`.
+   - Read `list_evolution_gate_runs` and the diff before `review_evolution_round`. A check the report says it
+     skipped is a finding.
+   - A change to a trust-critical path gets an independent review before you settle: a fresh agent given the diff,
+     not your conclusions.
 4. **Close.**
    - `settle_evolution`, then `adopt`, then `get_adoption` until it has landed.
    - Then `resolve_issue` with a note naming the evolution, round, model, gate run, PR and merged commit.
@@ -87,6 +94,12 @@ Until everdict-api records this by itself (EVO-11), this session records it, at 
      the work went, and `link_issue` points there.
 5. **Waiting.** Gates, delegates and adoptions take minutes. Watch them in the background and keep answering the
    person. Never hold the conversation in a polling loop.
+   - Keep waiting only while a delegation is `running` or `pending`, and stop on any other state. A filed report
+     reads `reported`.
+   - Also stop on a question or dispute, on a long turn, and on cost.
+
+Before you supervise a loop, read [`references/supervising-evolutions.md`](references/supervising-evolutions.md).
+It covers gates, the brief, watching, review and landing, and each rule there comes from a loop that went wrong.
 
 ## Rules
 - Reads run freely. A write — submitting or cancelling an evaluation, recording a verdict, registering a dataset or

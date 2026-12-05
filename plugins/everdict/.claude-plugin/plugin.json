@@ -1,7 +1,7 @@
 {
   "name": "everdict",
   "description": "Connects a Claude Code session to your Everdict workspace over MCP with a personal API key, and teaches it how to evaluate an agent, compare two evaluations, file what it found, and fix it through an evolution loop that keeps the issue's lineage.",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "author": {
     "name": "Everdict"
   },

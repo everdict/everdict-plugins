@@ -1,0 +1,66 @@
+# Supervising an evolution loop
+
+You, the session, are the supervisor of the rounds you delegate. The platform records what you decide. It cannot see
+what you did not check. Every rule below comes from a loop that went wrong (EVO-13, 2026-12-05). There, a 5,400-line
+change passed every gate and seven reviews, and was merged. An independent review afterwards found six
+trust-breaking defects.
+
+## 1. Gates measure safety, not completion
+A gate that asks "was it built?" passes code that is built wrong.
+- **The delegate does not write its own exam.** Write the requirement gates before you delegate: you or a separate
+  agent, never the delegate. Derive them from the spec's failure modes: who could bypass what, what an error, a
+  timeout, a restart, a race or a populated table does. Put the tests in the baseline. A gate holds them unchanged,
+  for example by their sha256, and runs them. The platform proves them red on the baseline (prechecks).
+- **Test every gate script before opening the loop.** Run it once on a known-good tree and once on a known-bad tree.
+  In EVO-13, one gate grepped the wrong directory and another matched the words "as any" in prose. The delegate
+  spent turns fighting them.
+- **A scope gate allows what the repository's own conventions require you to touch.** If a convention says "update
+  the matching skill or contract page in the same commit", then those paths are in scope.
+- "Every invariant has a named test, and the tests pass" is a completeness check. Never accept it as the only
+  requirement gate.
+
+## 2. The brief keeps the repository's own procedure
+- **Do not override the repository's verification procedure.** Tell the delegate to follow its `CLAUDE.md` and
+  verification skill. Ask the report for that skill's numbers: the work types found, the rules checked, the review
+  pass, and the checks it skipped. In EVO-13 the brief said "run the tests you touch". The delegate never opened the
+  repository's checklist, which already named every defect class that shipped.
+- Constraints that keep a turn cheap: no subagents, targeted tests while iterating (the full suite is a gate), and
+  one commit per part.
+- **Keep a round reviewable.** About 1,500 changed lines is the most a review reads well. One issue may land through
+  several rounds or adoptions. "One issue" does not mean "one pull request".
+
+## 3. Watching a turn
+- **Watch with a whitelist.** Keep waiting only while the delegation is `running` or `pending`. Stop on any other
+  state. A filed report reads `reported`, or `awaiting` when it waits for you. A watcher that waited for `awaiting`
+  alone missed a `reported` turn for four hours.
+- Also stop on:
+  - an unanswered question or dispute (`get_delegation`);
+  - a turn that runs past about 60 minutes;
+  - the evolution's cost passing what you planned (`read_evolution_cost`).
+- Print the state on every pass. Run the watcher in the background, never in the foreground.
+- Answer a question or dispute at once (`answer_delegate_question`, `answer_delegate_dispute`). The delegate waits on
+  you, and so does the loop.
+- When a turn runs long, read what it is doing (`read_delegation_timeline`). Steer it with `guide_delegate`, or
+  stop it with `interrupt_delegate`.
+
+## 4. Reviewing a round
+- **Read the diff, not only the report.** Use `list_evolution_gate_runs` for what the gates observed, and
+  `get_evolution_round` for the round's record.
+- **A check the report says it skipped is a finding.** Examples: smoke not run, the full suite not run, a manual
+  check not done. Decide on it before you accept. Do not let it pass in silence.
+- **Trust-critical paths get an independent review before you settle.** These are access, landing and merging,
+  fact handlers and loops, migrations, and anything automatic that acts for a person. Hand a fresh agent the diff
+  and the spec, not your own conclusions. Ask it for findings with file and line. Verify each finding in the code
+  before you act on it. A finding blocks the round when a test reproduces it. Record the review with
+  `verify_evolution_round` where the frame names a verifier.
+- **A broken gate is conceded, not bent.** The delegate files a dispute, and you concede it with
+  `answer_delegate_dispute`. Never let the delegate change code or prose to satisfy a defective gate.
+- An override sends the adoption to an admin. Use it only when the gate is right and the person decides to accept
+  anyway.
+
+## 5. After landing
+- A merged change is not a deployed one. Do not deploy a trust-critical change until its independent review is done.
+- Resolve the issue with its evidence: the evolution, the round, the model, the gate run, the pull request and the
+  merged commit.
+- A defect found after landing goes back to the same issue as a fix round, with a failing test per defect. It also
+  goes into the repository's record of defects that passed every test, so the next loop's gates are drawn from it.
