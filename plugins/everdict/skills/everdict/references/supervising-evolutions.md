@@ -19,6 +19,13 @@ A gate that asks "was it built?" passes code that is built wrong.
 - **Test every gate script before opening the loop.** Run it once on a known-good tree and once on a known-bad tree.
   In EVO-13, one gate grepped the wrong directory and another matched the words "as any" in prose. The delegate
   spent turns fighting them.
+- **Red for the right reason.** On the baseline, read *why* the gate fails, not only that it fails. In EVO-13's fix
+  round, a frozen file's sha256 was copied wrong, so the gate failed at its hash check on every tree. The precheck
+  saw "red on the baseline" and moved on, and a correct round then failed w1. Every line of a gate except the one
+  under test must pass on the baseline.
+- **Gates must run where the delegate's work runs.** A round started from an earlier round's candidate gets a
+  sandbox holding that one commit, so a gate that diffs against an older baseline commit cannot run there. Measure
+  against the commit the round starts from, or concede the gate and run the check yourself.
 - **A scope gate allows what the repository's own conventions require you to touch.** If a convention says "update
   the matching skill or contract page in the same commit", then those paths are in scope.
 - "Every invariant has a named test, and the tests pass" is a completeness check. Never accept it as the only
