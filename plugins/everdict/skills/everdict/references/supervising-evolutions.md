@@ -79,6 +79,11 @@ that name then goes.
 ## 4. Reviewing a round
 - **Read the diff, not only the report.** Use `list_evolution_gate_runs` for what the gates observed, and
   `get_evolution_round` for the round's record.
+- **A new call to another system is run against that system before you accept.** A delegate's sandbox has no
+  database and no third-party service, so its tests answer with stubs it wrote itself. In EVO-13's fix round, a new
+  Forgejo call passed every gate but was refused by a real Forgejo on every pull request: it sent a wrong body key,
+  and the repository setting it needs is off by default. SQL the round adds runs against a real database the same
+  way.
 - **A check the report says it skipped is a finding.** Examples: smoke not run, the full suite not run, a manual
   check not done. Decide on it before you accept. Do not let it pass in silence.
 - **Trust-critical paths get an independent review before you settle.** These are access, landing and merging,
