@@ -35,23 +35,27 @@ A gate that asks "was it built?" passes code that is built wrong.
   several rounds or adoptions. "One issue" does not mean "one pull request".
 
 ## 3. Watching a turn
-- **Watch with a whitelist.** Keep waiting only while the delegation is `running` or `pending`. Stop on any other
+A delegated round's work belongs to the round. Every tool below names the evolution and the round number, never a
+separate delegation.
+- **Watch with a whitelist.** Keep waiting only while the round's work is `running` or `pending`. Stop on any other
   state. A filed report reads `reported`, or `awaiting` when it waits for you. A watcher that waited for `awaiting`
   alone missed a `reported` turn for four hours.
 - Also stop on:
-  - an unanswered question or dispute (`get_delegation`);
+  - an unanswered question or dispute (`get_evolution_round_work`);
   - a turn that runs past about 60 minutes;
   - the evolution's cost passing what you planned (`read_evolution_cost`).
 - Print the state on every pass. Run the watcher in the background, never in the foreground.
-- Answer a question or dispute at once (`answer_delegate_question`, `answer_delegate_dispute`). The delegate waits on
-  you, and so does the loop.
-- When a turn runs long, read what it is doing (`read_delegation_timeline`). Steer it with `guide_delegate`, or
-  stop it with `interrupt_delegate`.
+- Answer a question or dispute at once (`answer_evolution_round_question`, `answer_evolution_round_dispute`). The
+  delegate waits on you, and so does the loop. The answer to the last open question starts the next turn.
+- When a turn runs long, read what it is doing (`read_evolution_round_timeline`). Steer it with
+  `guide_evolution_round`, or stop it with `interrupt_evolution_round`.
+- The round pushes its work to its branch after each report by itself. Ask again by hand with
+  `push_evolution_round` only when a push failed and its cause is gone.
 
 - **One supervisor per evolution.** Several sessions may act with the same key. Before you abandon, settle or
   reopen an evolution you did not open in this session, read its live rounds and their latest review
-  (`get_evolution_round`, `get_delegation`). If a turn is running, or another session supervises the evolution, ask
-  that session first. In EVO-13, a second session abandoned a fix evolution mid-turn. It did not see the review that
+  (`get_evolution_round`, `get_evolution_round_work`). If a turn is running, or another session supervises the
+  evolution, ask that session first. In EVO-13, a second session abandoned a fix evolution mid-turn. It did not see the review that
   had sent the delegate seven fixes, so the turn was lost.
 
 ## 4. Reviewing a round
@@ -64,8 +68,12 @@ A gate that asks "was it built?" passes code that is built wrong.
   and the spec, not your own conclusions. Ask it for findings with file and line. Verify each finding in the code
   before you act on it. A finding blocks the round when a test reproduces it. Record the review with
   `verify_evolution_round` where the frame names a verifier.
+- **A rejection is the review.** To send the delegate back, reject in `review_evolution_round`: its rejection
+  becomes the work's next turn. There is no separate tool to reject a report.
+- **A close is the prune.** A round you give up is `prune_evolution_round`, which closes its work and frees its
+  branch. There is no separate tool to close the work.
 - **A broken gate is conceded, not bent.** The delegate files a dispute, and you concede it with
-  `answer_delegate_dispute`. Never let the delegate change code or prose to satisfy a defective gate.
+  `answer_evolution_round_dispute`. Never let the delegate change code or prose to satisfy a defective gate.
 - An override sends the adoption to an admin. Use it only when the gate is right and the person decides to accept
   anyway.
 
