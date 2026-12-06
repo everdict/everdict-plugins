@@ -83,8 +83,11 @@ Until everdict-api records this by itself (EVO-11), this session records it, at 
    - The brief tells the delegate to follow the repository's own `CLAUDE.md` and verification skill, and to report
      their checks. Never replace them with a shorter rule of your own.
    - A known fix still goes through a delegated round. Its gates are what make it trustworthy.
+   - A round's work is the round's: read it with `get_evolution_round_work`, and supervise it with the round's
+     tools, by evolution and round number.
    - Read `list_evolution_gate_runs` and the diff before `review_evolution_round`. A check the report says it
-     skipped is a finding.
+     skipped is a finding. A rejection is the review, which sends the delegate back; a round you give up is
+     `prune_evolution_round`, which closes its work.
    - A change to a trust-critical path gets an independent review before you settle: a fresh agent given the diff,
      not your conclusions.
 4. **Close.**
@@ -94,7 +97,7 @@ Until everdict-api records this by itself (EVO-11), this session records it, at 
      the work went, and `link_issue` points there.
 5. **Waiting.** Gates, delegates and adoptions take minutes. Watch them in the background and keep answering the
    person. Never hold the conversation in a polling loop.
-   - Keep waiting only while a delegation is `running` or `pending`, and stop on any other state. A filed report
+   - Keep waiting only while a round's work is `running` or `pending`, and stop on any other state. A filed report
      reads `reported`.
    - Also stop on a question or dispute, on a long turn, and on cost.
 
