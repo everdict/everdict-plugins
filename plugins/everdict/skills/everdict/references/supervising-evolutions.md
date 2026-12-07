@@ -35,8 +35,9 @@ A gate that asks "was it built?" passes code that is built wrong.
   several rounds or adoptions. "One issue" does not mean "one pull request".
 
 ## 3. Watching a turn
-A delegated round's work belongs to the round. Every tool below names the evolution and the round number, never a
-separate delegation.
+A delegated round's work belongs to the round. Every tool below names the evolution and the round number. Where an
+answer names the round's work, read its `workId`. Until 2026-12-15 an answer may still name it `delegationId`, and
+that name then goes.
 - **Watch with a whitelist.** Keep waiting only while the round's work is `running` or `pending`. Stop on any other
   state. A filed report reads `reported`, or `awaiting` when it waits for you. A watcher that waited for `awaiting`
   alone missed a `reported` turn for four hours.
