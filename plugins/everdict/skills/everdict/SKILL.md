@@ -95,11 +95,11 @@ Until everdict-api records this by itself (EVO-11), this session records it, at 
    - Then `resolve_issue` with a note naming the evolution, round, model, gate run, PR and merged commit.
    - An evolution that is `abandon_evolution`ed, or an issue cancelled as merged (`cancel_issue`), says where
      the work went, and `link_issue` points there.
-5. **Waiting.** Gates, delegates and adoptions take minutes. Watch them in the background and keep answering the
-   person. Never hold the conversation in a polling loop.
-   - Keep waiting only while a round's work is `running` or `pending`, and stop on any other state. A filed report
-     reads `reported`.
-   - Also stop on a question or dispute, on a long turn, and on cost.
+5. **Waiting.** Gates, delegates and adoptions take minutes. Keep answering the person meanwhile, and never hold the
+   conversation in a polling loop.
+   - For the rounds you supervise, wait with `await_attention` in the background: it answers when one needs an
+     answer, a retry or a review, and you act on that round. Do not write a watcher of your own.
+   - Also look at a long turn and at cost.
 
 Before you supervise a loop, read [`references/supervising-evolutions.md`](references/supervising-evolutions.md).
 It covers gates, the brief, watching, review and landing, and each rule there comes from a loop that went wrong.

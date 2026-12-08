@@ -38,16 +38,26 @@ A gate that asks "was it built?" passes code that is built wrong.
 A delegated round's work belongs to the round. Every tool below names the evolution and the round number. Where an
 answer names the round's work, read its `workId`. Until 2026-12-15 an answer may still name it `delegationId`, and
 that name then goes.
-- **Watch with a whitelist.** Keep waiting only while the round's work is `running` or `pending`. Stop on any other
-  state. A filed report reads `reported`, or `awaiting` when it waits for you. A watcher that waited for `awaiting`
-  alone missed a `reported` turn for four hours.
-- Also stop on:
-  - an unanswered question or dispute (`get_evolution_round_work`);
-  - a turn that runs past about 60 minutes;
-  - the evolution's cost passing what you planned (`read_evolution_cost`).
-- Print the state on every pass. Run the watcher in the background, never in the foreground.
-- Answer a question or dispute at once (`answer_evolution_round_question`, `answer_evolution_round_dispute`). The
-  delegate waits on you, and so does the loop. The answer to the last open question starts the next turn.
+- **Let the platform wake you; do not write a watcher.** Call `await_attention` with a `wait` of 600 seconds, in a
+  loop. It answers as soon as a round you supervise needs you, and answers none when the wait ends; then call it
+  again. Hand-written watchers that polled a round's state missed reports for hours: one day of loops lost 31 hours
+  between a report and the supervisor's next step (EVO-54, 2026-12-07).
+- Each round it answers names its evolution, its round, what it needs and since when:
+  - `needs-answer`: the delegate asked a question or filed a dispute nobody answered. Read it
+    (`get_evolution_round_work`) and answer at once (`answer_evolution_round_question`,
+    `answer_evolution_round_dispute`). The delegate waits on you, and so does the loop. The answer to the last open
+    question starts the next turn.
+  - `needs-retry`: the round's work failed. Read why (`get_evolution_round_work`, `read_evolution_round_timeline`),
+    then ask its next turn or prune the round.
+  - `needs-review`: the report's gates have read and nobody has reviewed it. Review it (section 4).
+- **Act only on your own evolutions.** It answers every round you supervise in the workspace, and several sessions
+  may act with the same key. Until it takes an evolution filter (EVO-61), keep only the rounds whose evolution you
+  opened or took over in this session, and leave the rest to their sessions. Once the filter lands, name your
+  evolutions in the call instead.
+- A round left 15 minutes after it needs you also notifies you and the evolution's opener ("evolution_round_unattended"
+  in `list_notifications`). Treat that notification as a wake-up you missed.
+- Between wake-ups, also look at a turn that runs past about 60 minutes, and at the evolution's cost against what you
+  planned (`read_evolution_cost`).
 - When a turn runs long, read what it is doing (`read_evolution_round_timeline`). Steer it with
   `guide_evolution_round`, or stop it with `interrupt_evolution_round`.
 - The round pushes its work to its branch after each report by itself. Ask again by hand with
@@ -56,8 +66,8 @@ that name then goes.
 - **One supervisor per evolution.** Several sessions may act with the same key. Before you abandon, settle or
   reopen an evolution you did not open in this session, read its live rounds and their latest review
   (`get_evolution_round`, `get_evolution_round_work`). If a turn is running, or another session supervises the
-  evolution, ask that session first. In EVO-13, a second session abandoned a fix evolution mid-turn. It did not see the review that
-  had sent the delegate seven fixes, so the turn was lost.
+  evolution, ask that session first. In EVO-13, a second session abandoned a fix evolution mid-turn. It did not see
+  the review that had sent the delegate seven fixes, so the turn was lost.
 
 ## 4. Reviewing a round
 - **Read the diff, not only the report.** Use `list_evolution_gate_runs` for what the gates observed, and
