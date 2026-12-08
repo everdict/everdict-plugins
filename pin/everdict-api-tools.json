@@ -1,8 +1,8 @@
 {
   "service": "everdict-api",
   "endpoint": "POST /mcp",
-  "commit": "8bab8436e3b3c779970c5cf53f6600eb9d9f8bcf",
-  "recordedOn": "2026-12-06",
+  "commit": "c9f680cc71a9c5a3403142874b48904049dc9731",
+  "recordedOn": "2026-12-08",
   "recordedFrom": "tools/list at localhost:8800, a personal key",
   "tools": [
     "abandon_evolution",
@@ -23,7 +23,9 @@
     "archive_team",
     "ask_event_relay",
     "attach_host_issue",
+    "await_attention",
     "bring_up_instance",
+    "build_composition_images",
     "build_world_image",
     "bulk_get_channel_readings",
     "bulk_get_channels",
