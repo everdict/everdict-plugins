@@ -95,14 +95,17 @@ known fix still goes through a delegated round, because its gates are what make 
 3. **Write the spec.** `write_file` it under `docs/specs/<slug>.md`, with front matter naming `title`, `status`
    (proposed) and the `issue`'s identifier, so `list_specs` finds it. It holds the cause, what changes, the failure
    modes the gates will test, and what is out of scope. Ask the owner to accept it before the loop opens. A change too
-   small for a spec says why on the issue instead.
-4. **Open the loop.** `open_evolution` on the issue, with requirement gates derived from the spec's failure modes.
+   small for a spec gives the reason when the loop opens, in place of the spec.
+4. **Open the loop.** `open_evolution` on the issue, with its `design`: the `cause` from step 2, and the `spec` by its
+   `path`, or `declined` with why it needs none. The server refuses a spec that is not under `docs/specs`, names
+   another issue, is not proposed or accepted, or is labelled above the issue; it keeps the spec as read and briefs
+   every delegate on it. Its requirement gates come from the spec's failure modes.
    - A requirement gate must fail on the baseline and pass on a simulated fix before the loop opens.
    - Requirement gates test the spec's failure modes, and someone other than the delegate writes them. Try every gate
      script on a good tree and on a bad tree before the loop opens.
    - Opening moves the issue to in progress by itself; do not move it again.
-5. **Delegate, round by round.** `delegate_evolution_round` names its model and hands the delegate the spec: the
-   cause and the spec's path go in the `hypothesis`, its rules in the constraints.
+5. **Delegate, round by round.** `delegate_evolution_round` names its model. The delegate already gets the cause and
+   the spec from the evolution's design; the `hypothesis` says what this round tries.
    - The brief tells the delegate to follow the repository's own `CLAUDE.md` and verification skill, and to report
      their checks. Never replace them with a shorter rule of your own.
    - A round's work is the round's: read it with `get_evolution_round_work`, and supervise it with the round's
@@ -119,16 +122,19 @@ known fix still goes through a delegated round, because its gates are what make 
    wrong, a convention the delegate broke.
    - Each lesson worth keeping is `create_knowledge_entry` with `visibility` workspace, pinned to the product, issue or
      code path it is about, evidence cited.
-   - Then one `write_comment` on the issue headed "Retrospective" (in the person's language): what was learned, the
-     entries' ids, or why nothing is worth keeping.
-8. **Close.** `settle_evolution`, then `adopt`, then `get_adoption` until it has landed.
-   - Adopting moves the issue to in review, and landing resolves it with the landing's evidence, by themselves. Read
-     `get_issue` to confirm; call `resolve_issue` only for work that landed outside a loop.
+   - Once `settle_evolution` (step 8) has closed the loop, `record_evolution_retrospective` on it: `learned`, and
+     the entries' ids as `knowledge`, or `knowledgeDeclined` with why nothing is worth keeping. Only the opener or an
+     admin may.
+   - The issue does not reach done without it: a landing leaves the issue in review until the retrospective is
+     recorded, and `resolve_issue`, `cancel_issue` and a new `open_evolution` on the issue are refused while one is
+     owed.
+8. **Close.** `settle_evolution`, then the retrospective (step 7), then `adopt`, then `get_adoption` until it has
+   landed.
+   - Adopting moves the issue to in review, and landing with a retrospective recorded resolves it with the landing's
+     evidence, by themselves. Read `get_issue` to confirm; call `resolve_issue` only for work that landed outside a
+     loop.
    - An evolution that is `abandon_evolution`ed, or an issue cancelled as merged (`cancel_issue`), still gets step 7,
      says where the work went, and `link_issue` points there.
-
-Steps 3 and 7 are not yet held by the server (`docs/specs/evolution-design-and-retrospective.md` in everdict-api), so
-they hold only if you hold them.
 
 Before you supervise a loop, read [`references/supervising-evolutions.md`](references/supervising-evolutions.md).
 It covers gates, the brief, watching, review and landing, and each rule there comes from a loop that went wrong.
