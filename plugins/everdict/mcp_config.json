@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "everdict": {
+      "serverUrl": "${EVERDICT_MCP_URL}",
+      "headers": {
+        "Authorization": "Bearer ${EVERDICT_API_KEY}"
+      },
+      "variables": [
+        {
+          "name": "EVERDICT_MCP_URL",
+          "title": "Everdict MCP address",
+          "description": "The Everdict API's MCP address, ending in /mcp"
+        },
+        {
+          "name": "EVERDICT_API_KEY",
+          "title": "Everdict API key",
+          "description": "A personal API key (ak_…), minted in the web app under Settings › API keys"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "everdict",
+  "interface": {
+    "displayName": "Everdict"
+  },
+  "plugins": [
+    {
+      "name": "everdict",
+      "source": {
+        "source": "local",
+        "path": "./plugins/everdict"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "everdict",
+  "displayName": "Everdict",
+  "version": "0.8.0",
+  "description": "Connects an agent session to your Everdict workspace over MCP with a personal API key, and teaches it how to evaluate an agent, compare two evaluations, file what it found, fix it through an evolution loop, and keep the workspace up to date while several people work at once.",
+  "author": { "name": "Everdict" },
+  "license": "Apache-2.0",
+  "keywords": ["everdict", "evaluation", "agent", "verdict", "mcp"]
+}

@@ -1,28 +1,46 @@
-# Everdict for Claude Code
+# Everdict for coding agents
 
-Connects a Claude Code session to your Everdict workspace. Ask in plain words to see your latest evaluations,
-compare two of them, run an evaluation of a product's agent at a commit, or file an issue about a failing case, and
-the session does it through Everdict's MCP server, acting as you with the permissions your API key carries.
+Connects an agent session to your Everdict workspace. Ask in plain words to see your latest evaluations, compare two
+of them, run an evaluation of a product's agent at a commit, file an issue about a failing case, or fix it through an
+evolution loop, and the session does it through Everdict's MCP server, acting as you with the permissions your API key
+carries. When several people work the same workspace, each from their own agent, the session writes its work into
+Everdict as it goes, so the others see it.
 
-What it brings:
+What it brings, to every agent:
 - the `everdict` MCP server: everdict-api's tools at `/mcp`, authenticated with your personal API key
-- the `everdict` skill: Everdict's words and the workflows that use them (evaluate, compare, file what you found)
-- `/everdict:setup`: checks the connection and walks you through what is missing
+- the `everdict` skill: Everdict's words, the workflows that use them, the order an evolution is worked in, and how
+  to work alongside others (`skills/everdict/references/working-together.md`)
+- the `setup` skill: checks the connection and walks you through what is missing
+
+One folder serves each agent through its own manifest:
+
+| Agent | Manifest | MCP server |
+|---|---|---|
+| Claude Code | `.claude-plugin/plugin.json` | `.mcp.json`, from `EVERDICT_MCP_URL` and `EVERDICT_API_KEY` in the environment |
+| Codex | `plugin.json` (Agent Plugins 1.0) | `~/.codex/config.toml`, by hand: a Codex plugin cannot take the address from you |
+| Antigravity | `.antigravity-plugin/plugin.json` | `mcp_config.json`, which asks for the address and the key when the plugin is enabled |
+| Cursor, others | none | by hand; copy `skills/` where the agent reads skills |
 
 ## Setup
 1. In the Everdict web app, open **Settings › API keys** and create a key with the permissions you want the session
-   to have (`evaluations`, `products`, `datasets`, `issues`, … at `read`, or `write` to run and record).
-2. Set two variables where Claude Code starts from (your shell profile, or `env` in `~/.claude/settings.json`):
+   to have (`evaluations`, `products`, `datasets`, `issues`, `knowledge`, … at `read`, or `write` to run and record).
+   Each person mints their own: a shared key makes everyone's work read as one person's.
+2. Install for your agent:
    ```bash
-   export EVERDICT_MCP_URL="https://<everdict-api-host>/mcp"
-   export EVERDICT_API_KEY="ak_…"
-   ```
-3. Install and restart Claude Code:
-   ```bash
-   claude plugin marketplace add <this repository>
+   # Claude Code: set EVERDICT_MCP_URL and EVERDICT_API_KEY in your shell profile or ~/.claude/settings.json "env"
+   claude plugin marketplace add everdict/everdict-plugins
    claude plugin install everdict@everdict
+
+   # Codex: add the server to ~/.codex/config.toml (the setup skill shows how), export EVERDICT_API_KEY, then
+   codex plugin marketplace add everdict/everdict-plugins
+   # and install Everdict from the Plugins directory
+
+   # Antigravity
+   git clone https://github.com/everdict/everdict-plugins && agy plugin install ./everdict-plugins/plugins/everdict
+   agy plugin enable everdict      # asks for the address and the key
    ```
-4. Run `/everdict:setup` to confirm who the session acts as.
+3. Restart the agent and ask it to set up Everdict (`/everdict:setup` in Claude Code) to confirm who the session
+   acts as.
 
 The key acts only in the workspace it was minted in. Revoke it in the same settings page; the session then answers
-401 until you set a new one.
+401 until you set a new one. Antigravity keeps what you type into its setup dialog itself; it marks no field secret.
