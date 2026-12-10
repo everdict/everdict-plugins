@@ -1,13 +1,14 @@
 ---
 name: everdict
-description: Work with the person's Everdict workspace through the `everdict` MCP server — who they are there, their products and the agents (compositions) that run them, evaluations and their case runs, verdicts between two evaluations, datasets and judges, issues, evolution loops and knowledge. Use when the person mentions Everdict, an evaluation, eval, verdict, scorecard, regression, benchmark, dataset, judge, composition or product in Everdict, asks whether their agent got better or worse, or asks to run, compare or look into an evaluation, or to fix an issue through an evolution loop.
+description: Work with the person's Everdict workspace through the `everdict` MCP server — who they are there, their products and the agents (compositions) that run them, evaluations and their case runs, verdicts between two evaluations, datasets and judges, issues, evolution loops and knowledge. Use when the person mentions Everdict, an evaluation, eval, verdict, scorecard, regression, benchmark, dataset, judge, composition or product in Everdict, asks whether their agent got better or worse, or asks to run, compare or look into an evaluation, or to fix an issue through an evolution loop (cause, spec, delegated rounds, review, retrospective), or when several people work the same workspace and the work should show there as it happens.
 ---
 
 # Everdict
 
-Everdict evaluates agents and records a defensible verdict. This session reaches it through the `everdict` MCP server
-(tools named `mcp__plugin_everdict_everdict__<tool>`). The server serves about 420 tools, so Claude Code loads them on
-demand: search for the tool by its name or what it does (`submit_evaluation`, "evaluation runs") before calling it.
+Everdict evaluates agents and records a defensible verdict. This session reaches it through the `everdict` MCP server,
+whichever agent it runs in: Claude Code names its tools `mcp__plugin_everdict_everdict__<tool>`, other agents
+`everdict` and the tool's name. The server serves about 420 tools, so most agents load them on demand: search for the
+tool by its name or what it does (`submit_evaluation`, "evaluation runs") before calling it.
 
 The server acts as the person who minted the API key, in the one workspace the key belongs to, within the permissions
 the key was given. It decides; this session asks and reports.
@@ -17,7 +18,14 @@ Call `get_me` first. It answers who the key acts as, the workspace, and `actions
 (`evaluations:read`, `products:write`, …). Plan with that list: do not call a tool whose permission is missing, say
 which permission the key lacks instead.
 
-If the `everdict` server is missing, failed to connect, or answers 401, tell the person to run `/everdict:setup`.
+Then `get_profile`: its `locale` is the language the person reads Everdict in. Write everything you create in
+Everdict in that language: an issue's title and brief, a comment, a knowledge entry, a spec you write there, a
+retrospective, a resolution note. With no locale set, use the language the person speaks to you in. Identifiers stay
+as they are: tool and field names, statuses, ids, code, commands, and the `via` line of a comment. Files in a
+repository follow that repository's own rules, not the locale.
+
+If the `everdict` server is missing, failed to connect, or answers 401, use the `setup` skill (`/everdict:setup` in
+Claude Code).
 
 ## The words
 | Word | Means |
@@ -34,6 +42,14 @@ If the `everdict` server is missing, failed to connect, or answers 401, tell the
 | verdict | a candidate evaluation judged against a baseline under criteria, recorded with each criterion's outcome |
 | issue | tracked work; `file_product_issue` anchors one at a revision, a case run or a verdict |
 | knowledge entry | something the workspace learned; `get_task_context` ranks the entries about what you are touching |
+
+## Others are working here too
+Other people work this workspace at the same time, each from their own agent, and Everdict is the only place they
+all see. So the work is written there while it happens: read what the others are doing before you start, claim an
+issue before you work it, comment on it as things happen with a line saying which agent, model, branch and commit
+it came from, link the pull request, share what you learned as a workspace knowledge entry, and leave every issue
+you touched saying where it stands. How, with the tools, is in
+[`references/working-together.md`](references/working-together.md); read it before the first write of a session.
 
 ## Workflows
 
@@ -63,43 +79,56 @@ ungraded. Same confirmation as an evaluation.
 holds, the `revision`, the case `run` and the `verdict` it rests on, so the issue cites its evidence. Before starting
 work on a product, `get_task_context` with its anchors reads what the workspace already knows.
 
-## Fix through an evolution, and keep the issue's record
-An issue read on its own must say where it came from, which loop solved it and what landed.
-Until everdict-api records this by itself (EVO-11), this session records it, at each step:
+## Fix through an evolution, in order
+An evolution is worked in eight steps, each written into Everdict as it happens, so anyone reading the issue later
+sees why it was done, how, by which loop, and what was learned. Do not skip a step because the fix looks known: a
+known fix still goes through a delegated round, because its gates are what make it trustworthy.
 
-1. **Origin.** A new issue cites what it came from.
-   - Use `create_issue` with the owner's words as `requestSource`.
-   - Then `link_issue` to the issue, evaluation or commit it arose from. The `note` says how: "found while
-     deploying X", "seeded from X's round 1", "merged in from X".
-   - Group work by repository and code path, one issue per loop. Every loop costs a sandbox, a full gate run and
-     a review, so small issues are expensive.
-2. **Open.**
-   - Run `open_evolution`, then `set_issue_status` to in_progress with the evolution's id in the reason.
+1. **Pick the issue.** Choose one the others are not holding (see "Others are working here too"), and claim it.
+   - A new issue is `create_issue` with its `brief` and the owner's words as `requestSource`, then `link_issue` to
+     what it came from. The `note` says how: "found while deploying X", "seeded from X's round 1", "merged in from X".
+   - Group work by repository and code path, one issue per loop. Every loop costs a sandbox, a full gate run and a
+     review, so small issues are expensive.
+2. **Find the cause.** Read before you decide: `get_task_context` on the issue and the product, the evidence it cites
+   (`read_run_timeline`, `get_evaluation_evidence`, `diff_evaluations`), and the code. Write the cause on the issue
+   with `write_comment`: what is wrong, why, and the evidence by its id. A cause you could not confirm says so.
+3. **Write the spec.** `write_file` it under `docs/specs/<slug>.md`, with front matter naming `title`, `status`
+   (proposed) and the `issue`'s identifier, so `list_specs` finds it. It holds the cause, what changes, the failure
+   modes the gates will test, and what is out of scope. Ask the owner to accept it before the loop opens. A change too
+   small for a spec says why on the issue instead.
+4. **Open the loop.** `open_evolution` on the issue, with requirement gates derived from the spec's failure modes.
    - A requirement gate must fail on the baseline and pass on a simulated fix before the loop opens.
-   - Requirement gates test the spec's failure modes, and someone other than the delegate writes them. Try every
-     gate script on a good tree and on a bad tree before the loop opens.
-3. **Rounds.**
-   - `delegate_evolution_round` names its model.
+   - Requirement gates test the spec's failure modes, and someone other than the delegate writes them. Try every gate
+     script on a good tree and on a bad tree before the loop opens.
+   - Opening moves the issue to in progress by itself; do not move it again.
+5. **Delegate, round by round.** `delegate_evolution_round` names its model and hands the delegate the spec: the
+   cause and the spec's path go in the `hypothesis`, its rules in the constraints.
    - The brief tells the delegate to follow the repository's own `CLAUDE.md` and verification skill, and to report
      their checks. Never replace them with a shorter rule of your own.
-   - A known fix still goes through a delegated round. Its gates are what make it trustworthy.
    - A round's work is the round's: read it with `get_evolution_round_work`, and supervise it with the round's
      tools, by evolution and round number.
-   - Read `list_evolution_gate_runs` and the diff before `review_evolution_round`. A check the report says it
-     skipped is a finding. A rejection is the review, which sends the delegate back; a round you give up is
-     `prune_evolution_round`, which closes its work.
-   - A change to a trust-critical path gets an independent review before you settle: a fresh agent given the diff,
-     not your conclusions.
-4. **Close.**
-   - `settle_evolution`, then `adopt`, then `get_adoption` until it has landed.
-   - Then `resolve_issue` with a note naming the evolution, round, model, gate run, PR and merged commit.
-   - An evolution that is `abandon_evolution`ed, or an issue cancelled as merged (`cancel_issue`), says where
-     the work went, and `link_issue` points there.
-5. **Waiting.** Gates, delegates and adoptions take minutes. Keep answering the person meanwhile, and never hold the
-   conversation in a polling loop.
-   - For the rounds you supervise, wait with `await_attention` in the background: it answers when one needs an
-     answer, a retry or a review, and you act on that round. Do not write a watcher of your own.
-   - Also look at a long turn and at cost.
+   - Gates, delegates and adoptions take minutes. Keep answering the person meanwhile, and never hold the
+     conversation in a polling loop. For the rounds you supervise, wait with `await_attention` in the background: it
+     answers when one needs an answer, a retry or a review, and you act on that round. Do not write a watcher of your
+     own. Also look at a long turn and at cost.
+6. **Review.** Read `list_evolution_gate_runs` and the diff before `review_evolution_round`. A check the report says
+   it skipped is a finding. A change to a trust-critical path gets an independent review before you settle: a fresh
+   agent given the diff, not your conclusions. A rejection is the review, which sends the delegate back to step 5 with
+   its reason; a round you give up is `prune_evolution_round`, which closes its work.
+7. **Look back.** Before the loop closes, ask what it taught: a cause the next person would miss, a gate that was
+   wrong, a convention the delegate broke.
+   - Each lesson worth keeping is `create_knowledge_entry` with `visibility` workspace, pinned to the product, issue or
+     code path it is about, evidence cited.
+   - Then one `write_comment` on the issue headed "Retrospective" (in the person's language): what was learned, the
+     entries' ids, or why nothing is worth keeping.
+8. **Close.** `settle_evolution`, then `adopt`, then `get_adoption` until it has landed.
+   - Adopting moves the issue to in review, and landing resolves it with the landing's evidence, by themselves. Read
+     `get_issue` to confirm; call `resolve_issue` only for work that landed outside a loop.
+   - An evolution that is `abandon_evolution`ed, or an issue cancelled as merged (`cancel_issue`), still gets step 7,
+     says where the work went, and `link_issue` points there.
+
+Steps 3 and 7 are not yet held by the server (`docs/specs/evolution-design-and-retrospective.md` in everdict-api), so
+they hold only if you hold them.
 
 Before you supervise a loop, read [`references/supervising-evolutions.md`](references/supervising-evolutions.md).
 It covers gates, the brief, watching, review and landing, and each rule there comes from a loop that went wrong.
