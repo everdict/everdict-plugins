@@ -99,6 +99,14 @@ that name then goes.
   branch. There is no separate tool to close the work.
 - **A broken gate is conceded, not bent.** The delegate files a dispute, and you concede it with
   `answer_evolution_round_dispute`. Never let the delegate change code or prose to satisfy a defective gate.
+- **A change to a stored record is read back from the rows already stored before you accept.** That covers a field
+  added to a digested record such as a proof, a migration that rewrites a constraint, and a renumbered migration. In
+  EVO-13, a field added to a proof's review was read back from older rows as `null`. That changed every stored
+  proof's digest, so after a deploy no existing evolution could be restored. Dump the live rows read-only and run
+  the new code's read over them. Hold one recorded row in a test, with its recorded digest.
+- **A merge that resolves cleanly can still be wrong.** In EVO-13, two branches each rewrote one constraint's list of
+  kinds, and the later migration dropped the earlier one's kinds. When main moved under a candidate, read what both
+  sides changed, not only what git marked as a conflict.
 - An override sends the adoption to an admin. Use it only when the gate is right and the person decides to accept
   anyway.
 
