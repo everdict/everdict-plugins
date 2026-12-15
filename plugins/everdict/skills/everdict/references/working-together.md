@@ -42,7 +42,14 @@ The others read the issue, not your conversation. Comment on the issue (`write_c
 - you stop for now, and where the work stands
 
 Write it in the language of the person's `locale` (`get_profile`), as everything you create in Everdict. Write it
-short: what happened, the evidence by its id, and what comes next. End every comment with one line saying
+for a person who was not there, so that it reads at once:
+- what happened and what it means for them first, then why, then what comes next;
+- plain words and short sentences, one point to each; a term they may not know said in words first, and an id, a
+  file or a commit only beside words saying what it is;
+- a number with its unit and what it is compared with; a list, a table or a chart only where it reads easier;
+- read again as that person, and rewritten where it does not read, as is text already written that reads badly.
+
+End every comment with one line saying
 where it came from, so a reader can tell the agents apart and find the code:
 
 ```

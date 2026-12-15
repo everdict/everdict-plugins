@@ -22,7 +22,9 @@ Then `get_profile`: its `locale` is the language the person reads Everdict in. W
 Everdict in that language: an issue's title and brief, a comment, a knowledge entry, a spec you write there, a
 retrospective, a resolution note, a review's reason, a gate amendment's reason, an answer to a question or a dispute,
 and a round's hypothesis and constraints, which also tell the delegate to write its questions, disputes and report in
-that language. With no locale set, use the language the person speaks to you in, for all of it. Identifiers stay
+that language. With no locale set, use the language the person speaks to you in, for all of it. A person reads all
+of it, so write it to be understood at once: plain words, short sentences, what happened first
+([`references/working-together.md`](references/working-together.md), section 3). Identifiers stay
 as they are: tool and field names, statuses, ids, code, commands, and the `via` line of a comment. Files in a
 repository follow that repository's own rules, not the locale.
 
