@@ -63,8 +63,10 @@ that name then goes.
   evolutions in the call instead.
 - A round left 15 minutes after it needs you also notifies you and the evolution's opener ("evolution_round_unattended"
   in `list_notifications`). Treat that notification as a wake-up you missed.
-- Between wake-ups, also look at a turn that runs past about 60 minutes, and at the evolution's cost against what you
-  planned (`read_evolution_cost`).
+- **Give a round no bound.** Leave `maxTurns` out for the delegate and the review actor, which everdict-api reads as
+  none, and never stop or prune a round for how long it runs or what it costs (the owner, 2026-12-15). A delegate
+  bound to 150 turns on a five-screen change ended without a commit, and its work was lost. Between wake-ups, look
+  only for a round that stands still; `read_evolution_cost` says what a loop spent, never when to stop it.
 - When a turn runs long, read what it is doing (`read_evolution_round_timeline`). Steer it with
   `guide_evolution_round`, or stop it with `interrupt_evolution_round`.
 - The round pushes its work to its branch after each report by itself. Ask again by hand with

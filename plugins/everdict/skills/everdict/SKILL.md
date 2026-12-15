@@ -117,7 +117,7 @@ known fix still goes through a delegated round, because its gates are what make 
    - Gates, delegates and adoptions take minutes. Keep answering the person meanwhile, and never hold the
      conversation in a polling loop. For the rounds you supervise, wait with `await_attention` in the background: it
      answers when one needs an answer, a retry or a review, and you act on that round. Do not write a watcher of your
-     own. Also look at a long turn and at cost.
+     own. A long turn and what it costs are no reason to stop it: give a delegate and a reviewer no `maxTurns`.
 6. **Review.** Read `list_evolution_gate_runs` and the diff before `review_evolution_round`. A check the report says
    it skipped is a finding. A change to a trust-critical path gets an independent review before you settle: a fresh
    agent given the diff, not your conclusions. A rejection is the review, which sends the delegate back to step 5 with
