@@ -11,6 +11,9 @@ verdict is are everdict-api's answers.
 - No hooks, no scripts in the plugin unless the owner asks: the old plugin's guards were the barrier to connecting.
 - A change to what a plugin brings bumps its `version` in every manifest it carries (`pnpm check` holds them equal).
 - Skills are written for any agent: no Claude Code-only tool name, path or command without the others beside it.
+- The procedure for working through Everdict lives here alone (owner, 2026-12-16). Everdict's service repositories carry
+  no copy of it: each turns the plugin on in its `.claude/settings.json` and keeps only its own facts in its
+  `scripts/gates/README.md`. A lesson true of every repository is written here, one true of a single repository there.
 - Everything is English. Conversation with the maintainer is Korean.
 - Commits follow Conventional Commits scoped by plugin (`feat(everdict): …`), with the reason in the body.
 - Before calling a change done: `pnpm check`, and a session with `claude --plugin-dir plugins/everdict` that reaches

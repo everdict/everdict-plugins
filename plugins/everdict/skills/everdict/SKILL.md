@@ -83,6 +83,12 @@ ungraded. Same confirmation as an evaluation.
 holds, the `revision`, the case `run` and the `verdict` it rests on, so the issue cites its evidence. Before starting
 work on a product, `get_task_context` with its anchors reads what the workspace already knows.
 
+**File an issue, sparingly.** Each issue costs a whole loop. Before any `create_issue` or `file_product_issue`, read
+[`references/issues.md`](references/issues.md), then take the first that fits: fix the finding in the change at hand,
+add it to the open issue on the same code, leave it as a line in the review, or file it. File it only when a person
+would notice it done and it can be finished and checked by itself. All that one review leaves for later is one issue,
+never one each, and a spec's later slices stay in the spec until they start.
+
 ## Fix through an evolution, in order
 An evolution is worked in eight steps, each written into Everdict as it happens, so anyone reading the issue later
 sees why it was done, how, by which loop, and what was learned. Do not skip a step because the fix looks known: a
@@ -92,7 +98,8 @@ known fix still goes through a delegated round, because its gates are what make 
    - A new issue is `create_issue` with its `brief` and the owner's words as `requestSource`, then `link_issue` to
      what it came from. The `note` says how: "found while deploying X", "seeded from X's round 1", "merged in from X".
    - Group work by repository and code path, one issue per loop. Every loop costs a sandbox, a full gate run and a
-     review, so small issues are expensive.
+     review, so small issues are expensive. Merge the open small ones on the same code before you open the loop
+     ([`references/issues.md`](references/issues.md)).
 2. **Find the cause.** Read before you decide: `get_task_context` on the issue and the product, the evidence it cites
    (`read_run_timeline`, `get_evaluation_evidence`, `diff_evaluations`), and the code. Write the cause on the issue
    with `write_comment`: what is wrong, why, and the evidence by its id. A cause you could not confirm says so.
@@ -140,8 +147,15 @@ known fix still goes through a delegated round, because its gates are what make 
    - An evolution that is `abandon_evolution`ed, or an issue cancelled as merged (`cancel_issue`), still gets step 7,
      says where the work went, and `link_issue` points there.
 
-Before you supervise a loop, read [`references/supervising-evolutions.md`](references/supervising-evolutions.md).
-It covers gates, the brief, watching, review and landing, and each rule there comes from a loop that went wrong.
+Read the page for what you are about to do:
+
+| Before you | Read |
+|---|---|
+| file, size or merge an issue | [`references/issues.md`](references/issues.md): what is worth an issue, and how large one is |
+| supervise a loop | [`references/supervising-evolutions.md`](references/supervising-evolutions.md): opening, the brief, watching, standstills, review, landing; each rule comes from a loop that went wrong |
+| write or change a gate | [`references/gates.md`](references/gates.md): the repository's gate profile, requirement gates, how to try them |
+| work a round as its delegate | [`references/delegate.md`](references/delegate.md): what a delegate does and reports |
+| open, work or land on a repository | its own `scripts/gates/README.md`, where it has one: its gates, its trust-critical paths, how it deploys |
 
 ## Rules
 - Reads run freely. A write — submitting or cancelling an evaluation, recording a verdict, registering a dataset or

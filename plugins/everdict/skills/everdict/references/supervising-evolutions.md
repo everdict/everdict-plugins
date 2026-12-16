@@ -5,6 +5,20 @@ what you did not check. Every rule below comes from a loop that went wrong (EVO-
 change passed every gate and seven reviews, and was merged. An independent review afterwards found six
 trust-breaking defects.
 
+## Before you open
+- Read the repository's `scripts/gates/README.md` where it has one. It names its gates, the paths that are
+  trust-critical there, and how a landed change is deployed.
+- Run every ordinary gate on the baseline commit; each must pass there. On 2026-12-15 three evolutions opened without
+  this and needed six gate amendments: a lint warning already on the baseline, a typecheck short of memory, a file a
+  tool rewrites.
+- Write the requirement gates and try them ([`gates.md`](gates.md)).
+- A change another repository will read (a route, a field) lands and is deployed first. The reader's evolution opens
+  after it.
+- Open with the autopilot on, the `boundary` declared (`preserve` unless the issue loosens a rule), a review actor
+  named, and allowed paths that cover what the repository's conventions make a change touch. The autopilot waits for
+  the review actor before it reviews or settles a round, and leaves the round to a person when that review failed or
+  found a `blocker` or a `major`.
+
 ## 1. Gates measure safety, not completion
 A gate that asks "was it built?" passes code that is built wrong.
 - **The delegate does not write its own exam.** Write the requirement gates before you delegate: you or a separate
@@ -42,9 +56,8 @@ A gate that asks "was it built?" passes code that is built wrong.
   several rounds or adoptions. "One issue" does not mean "one pull request".
 
 ## 3. Watching a turn
-A delegated round's work belongs to the round. Every tool below names the evolution and the round number. Where an
-answer names the round's work, read its `workId`. Until 2026-12-15 an answer may still name it `delegationId`, and
-that name then goes.
+A delegated round's work belongs to the round. The tools below that act on a round name the evolution and the round
+number.
 - **Let the platform wake you; do not write a watcher.** Call `await_attention` with a `wait` of 600 seconds, in a
   loop. It answers as soon as a round you supervise needs you, and answers none when the wait ends; then call it
   again. Hand-written watchers that polled a round's state missed reports for hours: one day of loops lost 31 hours
@@ -57,10 +70,8 @@ that name then goes.
   - `needs-retry`: the round's work failed. Read why (`get_evolution_round_work`, `read_evolution_round_timeline`),
     then ask its next turn or prune the round.
   - `needs-review`: the report's gates have read and nobody has reviewed it. Review it (section 4).
-- **Act only on your own evolutions.** It answers every round you supervise in the workspace, and several sessions
-  may act with the same key. Until it takes an evolution filter (EVO-61), keep only the rounds whose evolution you
-  opened or took over in this session, and leave the rest to their sessions. Once the filter lands, name your
-  evolutions in the call instead.
+- **Act only on your own evolutions.** Several sessions may act with the same key, and with no filter the call answers
+  every round that key supervises. Name in `evolution` the ones you opened or took over in this session.
 - A round left 15 minutes after it needs you also notifies you and the evolution's opener ("evolution_round_unattended"
   in `list_notifications`). Treat that notification as a wake-up you missed.
 - **Give a round no bound.** Leave `maxTurns` out for the delegate and the review actor, which everdict-api reads as
@@ -77,6 +88,23 @@ that name then goes.
   (`get_evolution_round`, `get_evolution_round_work`). If a turn is running, or another session supervises the
   evolution, ask that session first. In EVO-13, a second session abandoned a fix evolution mid-turn. It did not see
   the review that had sent the delegate seven fixes, so the turn was lost.
+
+### Standstills
+A round can wait for something that will never come, with nothing to answer and no notification. On 2026-12-15 two of
+them held one evolution for over three hours.
+- Watch for change, not for a known state. When nothing about the round moved for 30 minutes, read
+  `get_evolution_round_standing`, `get_evolution_answer` and the latest gate run of each tier
+  (`list_evolution_gate_runs`).
+- A gate run that waits long for room is waiting for a sandbox. Look at the pool before you blame the loop.
+- An answer `adoptable` on an evolution still open after the autopilot's pass is a standstill. Settle it as its opener
+  on the same answer, say why, and see that the cause gets fixed.
+
+### Amendments
+- A gate that is wrong is amended with `amend_evolution_gate`: the new one is frozen into the frame and the gates run
+  again on each live round's last report. Change several gates in one amendment.
+- The next amendment is refused while the last one's runs are under way (`evolution-amendment-pending`).
+- A defect in an ordinary gate is also fixed in the repository's `scripts/gates/` on the default branch, or the next
+  evolution meets it again.
 
 ## 4. Reviewing a round
 - **Read the diff, not only the report.** Use `list_evolution_gate_runs` for what the gates observed, and
@@ -110,7 +138,19 @@ that name then goes.
 - An override sends the adoption to an admin. Use it only when the gate is right and the person decides to accept
   anyway.
 
-## 5. After landing
+- **Sort what you do not send back before you settle.** Findings left for later become one issue at most, or a line in
+  the retrospective, never one issue each ([`issues.md`](issues.md)).
+
+## 5. Landing
+- When the default branch moved, the adoption lands through a merge commit, checked by the frame's gates without the
+  scope gate. Do not push to that branch while a check runs: each push makes it merge and check again.
+- A check not met stalls the adoption (`drift-not-met`). Read the check's tail before anything else.
+- A stalled landing whose failure is the gate's, not the change's, is landed by hand only with the owner's yes: push
+  the checked merge commit as a fast-forward while the branch is still its first parent, then `relaunch_adoption`, so
+  Everdict records it landed.
+- A migration's number is checked above every one on the default branch at the final merge.
+
+## 6. After landing
 - A merged change is not a deployed one. Do not deploy a trust-critical change until its independent review is done.
 - Resolve the issue with its evidence: the evolution, the round, the model, the gate run, the pull request and the
   merged commit.

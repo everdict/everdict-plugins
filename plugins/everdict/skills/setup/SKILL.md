@@ -46,6 +46,17 @@ echo "EVERDICT_MCP_URL=${EVERDICT_MCP_URL:-(unset)}"; if [ -n "${EVERDICT_API_KE
 Have the person set what is missing in their shell profile (`~/.bashrc`, `~/.zshrc`) or in `~/.claude/settings.json`
 as `{ "env": { "EVERDICT_MCP_URL": "…", "EVERDICT_API_KEY": "ak_…" } }`, then restart Claude Code.
 
+A repository can turn the plugin on for everyone who works in it, so nobody copies these skills into it. Its
+`.claude/settings.json` names the marketplace and the plugin. The address and the key stay in each person's own
+environment, never in the repository:
+
+```json
+{
+  "extraKnownMarketplaces": { "everdict": { "source": { "source": "github", "repo": "everdict/everdict-plugins" } } },
+  "enabledPlugins": { "everdict@everdict": true }
+}
+```
+
 **Codex.** The plugin brings the skills; the server is added once in `~/.codex/config.toml`, because a plugin cannot
 take the address or the key from the person:
 

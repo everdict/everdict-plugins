@@ -9,7 +9,9 @@ Everdict as it goes, so the others see it.
 What it brings, to every agent:
 - the `everdict` MCP server: everdict-api's tools at `/mcp`, authenticated with your personal API key
 - the `everdict` skill: Everdict's words, the workflows that use them, the order an evolution is worked in, and how
-  to work alongside others (`skills/everdict/references/working-together.md`)
+  to work alongside others (`skills/everdict/references/working-together.md`), how large an issue is
+  (`references/issues.md`), and how gates are written and rounds supervised (`references/gates.md`,
+  `references/supervising-evolutions.md`)
 - the `setup` skill: checks the connection and walks you through what is missing
 
 One folder serves each agent through its own manifest:
