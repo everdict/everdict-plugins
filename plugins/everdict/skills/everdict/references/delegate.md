@@ -9,12 +9,13 @@ repository's `scripts/gates/README.md` says these.
 - A fix carries a test that fails without it.
 - Commit as you go, one commit per part, with the reason in the body. The platform pushes the round's branch after
   each report.
-- A command the sandbox refuses as too heavy is asked as a gate check (`request_gate_check`) or narrowed to the files
-  you changed. A gate check runs the frame's gates on your commit and answers each.
+- Run the checks narrowed to the files you changed. The full typecheck, lint and suite are the round's gates, which run
+  once on your report; a gate not met comes back to you with what it said. Ask no gate check of your own to run them
+  first: it runs the same gates a second time on the same work.
 - The sandbox has no database, no container runtime and no third-party service unless the brief says otherwise. Name
   each check that needed one as not run.
-- Report each criterion answered from what you ran: the gate check's id, the commands with their results, and every
-  check skipped with why. A report filed while its checks are pending is sent back.
+- Report each criterion answered from what you ran: the commands with their results, the full checks you left to the
+  gates, and every check skipped with why. A report filed while its checks are pending is sent back.
 - A gate that cannot pass on any correct change is disputed with what you observed on the baseline. Never change
   unrelated code or wording to satisfy it.
 - Stay inside the frame's allowed paths. A change a convention requires outside them is said in the report.

@@ -29,8 +29,8 @@ script reaches only evolutions opened after it. A gate runs on each report, or o
 
 ### Heavy commands
 `scripts/gates/heavy.json` lists the commands a delegate's sandbox refuses, since that sandbox is sized for editing.
-The delegate asks a gate check instead (`request_gate_check`). A command narrowed to the files changed is another
-command and runs.
+The delegate leaves them to the round's gates, which run once on its report. A command narrowed to the files changed
+is another command and runs.
 
 ## Requirement gates
 A requirement gate states one of the change's failure modes as a check that fails on the baseline and passes on a

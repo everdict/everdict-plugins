@@ -18,6 +18,10 @@ trust-breaking defects.
   named, and allowed paths that cover what the repository's conventions make a change touch. The autopilot waits for
   the review actor before it reviews or settles a round, and leaves the round to a person when that review failed or
   found a `blocker` or a `major`.
+- Open with `retryOnGates: 5`, so a report whose gates are not met goes back to its delegate with what they said. The
+  delegate runs only targeted checks and leaves the full ones to the round's gates, which run once on its report.
+  Telling it to ask gate checks of its own ran every gate twice on the same work (EVE-446, 2026-12-17): turns took
+  three times as long and the round's gates passed no more often.
 
 ## 1. Gates measure safety, not completion
 A gate that asks "was it built?" passes code that is built wrong.
