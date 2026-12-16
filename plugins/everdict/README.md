@@ -10,7 +10,8 @@ What it brings, to every agent:
 - the `everdict` MCP server: everdict-api's tools at `/mcp`, authenticated with your personal API key
 - the `everdict` skill: Everdict's words, the workflows that use them, the order an evolution is worked in, and how
   to work alongside others (`skills/everdict/references/working-together.md`), how large an issue is
-  (`references/issues.md`), and how gates are written and rounds supervised (`references/gates.md`,
+  (`references/issues.md`), how people and agents work toward the same goals, whatever the work is
+  (`references/goals.md`), and how gates are written and rounds supervised (`references/gates.md`,
   `references/supervising-evolutions.md`)
 - the `setup` skill: checks the connection and walks you through what is missing
 
@@ -21,6 +22,7 @@ One folder serves each agent through its own manifest:
 | Claude Code | `.claude-plugin/plugin.json` | `.mcp.json`, from `EVERDICT_MCP_URL` and `EVERDICT_API_KEY` in the environment |
 | Codex | `plugin.json` (Agent Plugins 1.0) | `~/.codex/config.toml`, by hand: a Codex plugin cannot take the address from you |
 | Antigravity | `.antigravity-plugin/plugin.json` | `mcp_config.json`, which asks for the address and the key when the plugin is enabled |
+| Everdict bot | `plugin.json`, installed for its team from `https://github.com/everdict/everdict-plugins/tree/main/plugins/everdict` | none needed: a bot has Everdict's tools already. An install stays at its commit; remove it and install again for a newer one |
 | Cursor, others | none | by hand; copy `skills/` where the agent reads skills |
 
 ## Setup

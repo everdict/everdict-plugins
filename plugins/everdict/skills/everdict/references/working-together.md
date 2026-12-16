@@ -15,6 +15,8 @@ agent or model wrote it, which branch it was on, or why. Those you write down yo
 - `list_issues` for the product or team, with `status` in_progress and in_review: what is already held, and by
   whom. `get_issue` on the one you are about to touch: its assignee, its revision, and the evolutions working
   it.
+- `get_project` on the project it is in, and its last updates (`list_project_updates`): the outcome the others are
+  working toward, and what they last said of it ([`goals.md`](goals.md)).
 - `list_comments` on that issue: the last thing someone said about it is usually what you need to know.
 - `get_task_context` with the anchors you are touching (the product, the issue, the composition): what the workspace
   already learned there.
@@ -84,4 +86,5 @@ A lesson the next person needs is a knowledge entry, not a comment:
 Everything above is a write. The rule in the skill still holds: say each one to the person in one line and do it
 when they agree, unless they asked for exactly that. A person can agree once for the whole of this practice ("keep
 Everdict up to date as we go"); then comment, link and claim without asking each time, but still ask before you
-assign work to someone else, cancel, resolve, or write a workspace knowledge entry.
+assign work to someone else, cancel, resolve, or write a workspace knowledge entry. Keeping the project of the work in
+hand true needs no such agreement; what still does is the table in [`goals.md`](goals.md).

@@ -1,14 +1,17 @@
 ---
 name: everdict
-description: Work with the person's Everdict workspace through the `everdict` MCP server — who they are there, their products and the agents (compositions) that run them, evaluations and their case runs, verdicts between two evaluations, datasets and judges, issues, evolution loops and knowledge. Use when the person mentions Everdict, an evaluation, eval, verdict, scorecard, regression, benchmark, dataset, judge, composition or product in Everdict, asks whether their agent got better or worse, or asks to run, compare or look into an evaluation, or to fix an issue through an evolution loop (cause, spec, delegated rounds, review, retrospective), or when several people work the same workspace and the work should show there as it happens.
+description: Work with the person's Everdict workspace through the `everdict` MCP server — who they are there, their products and the agents (compositions) that run them, evaluations and their case runs, verdicts between two evaluations, datasets and judges, issues, evolution loops and knowledge. Use when the person mentions Everdict, an evaluation, eval, verdict, scorecard, regression, benchmark, dataset, judge, composition or product in Everdict, asks whether their agent got better or worse, or asks to run, compare or look into an evaluation, or to fix an issue through an evolution loop (cause, spec, delegated rounds, review, retrospective), or sets, plans or works toward a goal of any kind (an initiative, a project, a roadmap, work that is not software too), asks what to do next or how a goal is going, or when several people work the same workspace and the work should show there as it happens.
 ---
 
 # Everdict
 
-Everdict evaluates agents and records a defensible verdict. This session reaches it through the `everdict` MCP server,
-whichever agent it runs in: Claude Code names its tools `mcp__plugin_everdict_everdict__<tool>`, other agents
-`everdict` and the tool's name. The server serves about 420 tools, so most agents load them on demand: search for the
-tool by its name or what it does (`submit_evaluation`, "evaluation runs") before calling it.
+Everdict is where a workspace's people and agents work toward the same goals, and prove with evidence that they got
+there. Its sharpest proof is the evaluation: it evaluates agents and records a defensible verdict. This session reaches
+it through the `everdict` MCP server, whichever agent it runs in: Claude Code names its tools
+`mcp__plugin_everdict_everdict__<tool>`, other agents `everdict` and the tool's name. An Everdict bot has the same tools
+without the server, named `everdict_<tool>`: it finds them with its tool search and runs them as the member it talks
+with, so the setup below is not its. The server serves about 420 tools, so most agents load them on demand: search for
+the tool by its name or what it does (`submit_evaluation`, "evaluation runs") before calling it.
 
 The server acts as the person who minted the API key, in the one workspace the key belongs to, within the permissions
 the key was given. It decides; this session asks and reports.
@@ -44,7 +47,9 @@ Claude Code).
 | evaluation | one definition version (or a stated plan) run against a composition version at a revision; one case run per case and trial |
 | experiment | an ungraded evaluation over cases or a one-off task (`run_experiment`), scored later if ever (`score_evaluation`) |
 | verdict | a candidate evaluation judged against a baseline under criteria, recorded with each criterion's outcome |
-| issue | tracked work; `file_product_issue` anchors one at a revision, a case run or a verdict |
+| initiative | why: a direction a workspace or a team has chosen, served by projects (`list_initiatives`, `get_initiative`) |
+| project | a goal: one outcome, the lines that complete it, each answered with evidence, and the issues that move them (`list_projects`, `get_project`) |
+| issue | one piece of work, of any kind; `file_product_issue` anchors one at a revision, a case run or a verdict |
 | knowledge entry | something the workspace learned; `get_task_context` ranks the entries about what you are touching |
 
 ## Others are working here too
@@ -54,6 +59,14 @@ issue before you work it, comment on it as things happen with a line saying whic
 it came from, link the pull request, share what you learned as a workspace knowledge entry, and leave every issue
 you touched saying where it stands. How, with the tools, is in
 [`references/working-together.md`](references/working-together.md); read it before the first write of a session.
+
+## Work toward the goal
+A workspace and its teams have goals: initiatives say why, projects say what will be true and how anyone will know.
+People and agents look at the same ones, whatever the work is. So before work starts, find the goal it serves and the
+line it moves; choose the next piece by the line furthest from met; judge what is finished against that line, with
+evidence, and say what changed. Work that is whole by itself needs no goal. The loop, how each kind of work is done and
+shown, and what you do on your own or ask first are in [`references/goals.md`](references/goals.md): read it when a
+person asks for an outcome, a direction or what to do next, and before you file or start an issue.
 
 ## Workflows
 
@@ -76,6 +89,11 @@ they ask for a recorded answer, `decide_verdict` (a write) records the verdict; 
 5. When it settles: `list_evaluation_runs` for each case run, `get_evaluation_evidence` for what each run's evidence
    seals, and `read_run_timeline` on a failed run to see why it failed.
 
+**How is it going, and what next?** `list_initiatives` and `list_projects` (status planned and in_progress, `team` for
+one team's), then `get_project` and `count_issues` with `project` and `groupBy` status for each that matters. Answer by
+goal: what is proven, with its evidence, what nothing moves yet, what waits on the person, and the one piece of work you
+would do next. A count of closed issues is not an answer.
+
 **Try something once.** `run_experiment` runs a composition at a revision over a dataset's cases or a one-off `task`,
 ungraded. Same confirmation as an evaluation.
 
@@ -90,6 +108,8 @@ would notice it done and it can be finished and checked by itself. All that one 
 never one each, and a spec's later slices stay in the spec until they start.
 
 ## Fix through an evolution, in order
+This is how a change to a repository is made. Other work goes as [`references/goals.md`](references/goals.md) says.
+
 An evolution is worked in eight steps, each written into Everdict as it happens, so anyone reading the issue later
 sees why it was done, how, by which loop, and what was learned. Do not skip a step because the fix looks known: a
 known fix still goes through a delegated round, because its gates are what make it trustworthy.
@@ -97,6 +117,8 @@ known fix still goes through a delegated round, because its gates are what make 
 1. **Pick the issue.** Choose one the others are not holding (see "Others are working here too"), and claim it.
    - A new issue is `create_issue` with its `brief` and the owner's words as `requestSource`, then `link_issue` to
      what it came from. The `note` says how: "found while deploying X", "seeded from X's round 1", "merged in from X".
+   - Place it in the project whose line it moves, and name that line in the brief's `why`: the delegate is given the
+     issue, never the project ([`references/goals.md`](references/goals.md)).
    - Group work by repository and code path, one issue per loop. Every loop costs a sandbox, a full gate run and a
      review, so small issues are expensive. Merge the open small ones on the same code before you open the loop
      ([`references/issues.md`](references/issues.md)).
@@ -144,6 +166,8 @@ known fix still goes through a delegated round, because its gates are what make 
    - Adopting moves the issue to in review, and landing with a retrospective recorded resolves it with the landing's
      evidence, by themselves. Read `get_issue` to confirm; call `resolve_issue` only for work that landed outside a
      loop.
+   - Then look at the issue's project: which line did this move? Post it when it changes what a reader would believe,
+     and bring the person the completion when every line is met.
    - An evolution that is `abandon_evolution`ed, or an issue cancelled as merged (`cancel_issue`), still gets step 7,
      says where the work went, and `link_issue` points there.
 
@@ -151,6 +175,7 @@ Read the page for what you are about to do:
 
 | Before you | Read |
 |---|---|
+| plan, choose or start work of any kind, or report on it | [`references/goals.md`](references/goals.md): the goal it serves, the loop toward it, writing its lines, updates, completion |
 | file, size or merge an issue | [`references/issues.md`](references/issues.md): what is worth an issue, and how large one is |
 | supervise a loop | [`references/supervising-evolutions.md`](references/supervising-evolutions.md): opening, the brief, watching, standstills, review, landing; each rule comes from a loop that went wrong |
 | write or change a gate | [`references/gates.md`](references/gates.md): the repository's gate profile, requirement gates, how to try them |
@@ -160,7 +185,8 @@ Read the page for what you are about to do:
 ## Rules
 - Reads run freely. A write — submitting or cancelling an evaluation, recording a verdict, registering a dataset or
   judge, filing or changing an issue — is said to the person in one line and done after they agree, unless they
-  already asked for exactly that.
+  already asked for exactly that. Keeping the project of the work in hand true is the exception: the left column of the
+  table in [`references/goals.md`](references/goals.md) is done and said, not asked.
 - A refusal is an answer, not a glitch: 403 means the key or the person may not, so name the permission and stop; do
   not retry the same call. 404 means it is not there or not visible to this key.
 - "Could not find out" is not "none": a 503 or a timeout is reported as the server not answering, never as an empty

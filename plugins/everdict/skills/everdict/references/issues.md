@@ -1,5 +1,8 @@
 # Issues: what to file, and how large
 
+This page sizes the issues a loop works. Work of another kind ([`goals.md`](goals.md)) follows the same tests with one
+change: in place of a loop, the size is one result that one person or agent finishes and someone else can check.
+
 An issue is worked by a loop: a sandbox, a full gate run, a review and often a deploy, whatever its size. On
 2026-12-16 one workspace's 61 open issues were read one by one. 21 were too small for a loop of their own, most of
 them single findings a review had left behind, each filed apart. They cost a day of sorting and merging, and the few
@@ -34,13 +37,16 @@ by layer, file or repository step.
 
 ## A plan in slices
 Do not file a spec's slices ahead of time. The spec lists them; file the next one when it is about to start. Slices
-filed together on 2026-11-30 were still open two weeks later, written against a design that had since changed.
+filed together on 2026-11-30 were still open two weeks later, written against a design that had since changed. What a
+project needs beyond one spec is kept the same way, as the steps of its plan ([`goals.md`](goals.md)).
 
 ## Writing it
 - The title says what will be true for a person when it is done, not the function that changes.
 - The `brief`'s `why` carries evidence: what happened, when, how often. Say so when it was only read in the code.
 - The priority follows the harm seen. A defect that has not happened is `low`, unless it loses data, crosses a
   security boundary or blocks a landing.
+- The `project` is the one whose line it moves, and the `why` names the line. An issue that is whole by itself has none
+  ([`goals.md`](goals.md)).
 - The description lists the parts in order and ends with the conditions that mean it is done.
 
 ## Merging small issues
