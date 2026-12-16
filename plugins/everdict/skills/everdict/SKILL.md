@@ -10,7 +10,7 @@ there. Its sharpest proof is the evaluation: it evaluates agents and records a d
 it through the `everdict` MCP server, whichever agent it runs in: Claude Code names its tools
 `mcp__plugin_everdict_everdict__<tool>`, other agents `everdict` and the tool's name. An Everdict bot has the same tools
 without the server, named `everdict_<tool>`: it finds them with its tool search and runs them as the member it talks
-with, so the setup below is not its. The server serves about 420 tools, so most agents load them on demand: search for
+with, so the setup below is not its. The server serves almost 500 tools, so most agents load them on demand: search for
 the tool by its name or what it does (`submit_evaluation`, "evaluation runs") before calling it.
 
 The server acts as the person who minted the API key, in the one workspace the key belongs to, within the permissions
@@ -90,9 +90,9 @@ they ask for a recorded answer, `decide_verdict` (a write) records the verdict; 
    seals, and `read_run_timeline` on a failed run to see why it failed.
 
 **How is it going, and what next?** `list_initiatives` and `list_projects` (status planned and in_progress, `team` for
-one team's), then `get_project` and `count_issues` with `project` and `groupBy` status for each that matters. Answer by
-goal: what is proven, with its evidence, what nothing moves yet, what waits on the person, and the one piece of work you
-would do next. A count of closed issues is not an answer.
+one team's), then `get_project` for each that matters: its `standings` say which lines hold, `count_issues`
+(`project`, `groupBy` status) what is under way. Answer by goal: what is proven, with its evidence, what nothing moves
+yet, what waits on the person, and the one piece of work you would do next. A count of closed issues is not an answer.
 
 **Try something once.** `run_experiment` runs a composition at a revision over a dataset's cases or a one-off `task`,
 ungraded. Same confirmation as an evaluation.
@@ -166,8 +166,8 @@ known fix still goes through a delegated round, because its gates are what make 
    - Adopting moves the issue to in review, and landing with a retrospective recorded resolves it with the landing's
      evidence, by themselves. Read `get_issue` to confirm; call `resolve_issue` only for work that landed outside a
      loop.
-   - Then look at the issue's project: which line did this move? Post it when it changes what a reader would believe,
-     and bring the person the completion when every line is met.
+   - Then look at the issue's project: which line did this move? Check it and say where it stands
+     (`set_project_line_standing`), post an update when it changes what a reader would believe, and bring the person the completion when every line is met.
    - An evolution that is `abandon_evolution`ed, or an issue cancelled as merged (`cancel_issue`), still gets step 7,
      says where the work went, and `link_issue` points there.
 

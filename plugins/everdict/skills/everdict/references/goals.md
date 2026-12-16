@@ -19,6 +19,9 @@ initiative   why: a direction a workspace or a team has chosen; may sit under an
 - The owner team says whose goal it is. `list_projects` and `list_initiatives` narrow to a `team`; a goal of the
   whole workspace is an initiative at the top, and the teams' own sit under it.
 - An issue is in one project or none. A project serves up to 20 initiatives.
+- Each `doneWhen` line has a standing: **met**, **not_yet** or **unknown**, with its evidence and who said so
+  (`standings` on `get_project`; a line not there is unknown). Everdict bots are told these lines in every turn, so a
+  standing left stale misleads everyone who works on the goal.
 - Only a project is proven: completing it answers every `doneWhen` line with evidence and needs at least one issue and
   none open. An initiative moves to completed with a reason, so the reason says what was learned.
 - `list_projects` with an `initiative` answers the projects that name it, not those of the initiatives under it.
@@ -31,12 +34,13 @@ Whatever the work is, go round this loop, and write each turn of it into Everdic
 1. **Look.** Whose goal is this, and which line is it about? `get_project`, `get_initiative`, the last
    `list_project_updates`, and `get_task_context` with the project among the anchors
    (`{ "type": "project", "key": "<id>" }`).
-2. **Find the gap.** For each line: met, not yet, or not known. "Not known" comes first: finding out is often the
+2. **Find the gap.** Read each line's standing: met, not yet, or unknown. Unknown comes first: finding out is often the
    cheapest step, and it can change the plan.
 3. **Choose the next piece of work** by which line it moves and how much, not by what is easiest or oldest. When
    nothing in the list would move a line, the missing issue is the finding.
 4. **Do it** the way its kind of work is done (below).
-5. **Judge it against the line**, with evidence, and not by the work being finished.
+5. **Judge it against the line**, with evidence, and not by the work being finished. Record it with
+   `set_project_line_standing`.
 6. **Say what changed** and go round again, or stop and ask.
 
 When a person asks "what next?", answer from this loop: the goal, the line furthest from met, and the one piece of work
@@ -102,6 +106,15 @@ line: whoever is handed the issue, a round's delegate too, is not handed the goa
 `add_plan_step`). File one when it is about to start and record it with `request_plan_step`; `drop_plan_step` with why
 when it is no longer needed. Goals do not wait on one another by a field: the order of steps says it.
 
+**Where a line stands.** `set_project_line_standing` when you checked a line, whatever you found:
+- Send the `statement` you judged exactly as `get_project` answers it. A 409 says the line was reworded: read it again
+  and judge what it says now.
+- **met** needs evidence that shows this line, not that work was done on it. With none, it is **not_yet** or
+  **unknown**.
+- What held can stop holding: say **not_yet** with what changed. The same may be said again after a new check, which
+  shows when it was last looked at.
+- It notifies nobody and completes nothing. When it changes what a reader would believe, post an update too.
+
 **Saying how it goes.** `post_project_update` when a line is met or lost, the health changes, or a person must decide:
 not for each issue, and never twice for the same news, since it reaches everyone watching and a connected chat
 channel. What is now true for the people it is for, with its evidence; then each line; then what is in the way, and
@@ -137,6 +150,7 @@ drop it: finishing a goal nobody wants any more is waste.
 | On your own, said in one line as you do it | Only when the person agrees |
 |---|---|
 | place an issue in a goal that fits, keep the plan's steps | complete or cancel a project or an initiative, `force`, delete |
+| say where a line stands, with what shows it |  |
 | fill what is missing in a goal | change the meaning of a line, a date, a lead or an owner team |
 | make a project for an outcome the person asked for, its lines marked in the description as proposed | make a project for an outcome nobody asked for |
 | link a project to an initiative it plainly serves | make an initiative, unless the person stated the direction |
