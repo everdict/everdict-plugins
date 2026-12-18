@@ -23,6 +23,23 @@ trust-breaking defects.
   Telling it to ask gate checks of its own ran every gate twice on the same work (EVE-446, 2026-12-17): turns took
   three times as long and the round's gates passed no more often.
 
+## Keep several evolutions in flight
+Evolutions finished per hour are the evolutions open at once divided by how long one takes. From 2026-12-07 to
+2026-12-18, one took 75 to 95 minutes from opening to its settle, whatever its size, and most of that was waiting on
+its gates, its review or its supervisor, not work. When a session kept 5 or 6 open, about 2 settled an hour. When it
+kept 1 or 2 open, 0.4 to 1.2 settled an hour, though nearly every evolution was adopted on its first round. The pool
+held 14 open at once.
+- **Keep the next evolutions ready while the open ones run.** Draft the next issues' specs and requirement gates, and
+  try them on the baseline, while open rounds wait on their gates and reviews. A separate agent can draft each one.
+  Do not wait for a landing before you prepare the next opening.
+- **Split by independence, not by size.** A large issue whose parts touch different domains, repositories or files
+  opens one evolution per part, all at once. Parts that must land in order (a route before its reader) wait for each
+  other. Independent parts never do.
+- **One wake-up loop serves them all.** Call `await_attention` naming every evolution you supervise in `evolution`.
+  Answer what it brings at once, then go back to preparing the next opening.
+- **Aim for four to six open.** Hold fewer only when the pool's room waits grow (section 3, Standstills). Look at the
+  pool before you open more.
+
 ## 1. Gates measure safety, not completion
 A gate that asks "was it built?" passes code that is built wrong.
 - **The delegate does not write its own exam.** Write the requirement gates before you delegate: you or a separate
@@ -56,6 +73,10 @@ A gate that asks "was it built?" passes code that is built wrong.
   repository's checklist, which already named every defect class that shipped.
 - Constraints that keep a turn cheap: no subagents, targeted tests while iterating (the full suite is a gate), and
   one commit per part.
+- **Decide in the brief what you would be asked.** Every question stops the round until you answer it. From 2026-12-15
+  to 2026-12-18, most delegates' questions asked whether a choice they had already made was acceptable: a new field,
+  a default value, a case the spec left open. Each held its round for minutes to hours. Name the defaults, the
+  limits and the edge cases in the spec. Do not add a constraint that asks the delegate to check with you.
 - **Keep a round reviewable.** About 1,500 changed lines is the most a review reads well. One issue may land through
   several rounds or adoptions. "One issue" does not mean "one pull request".
 
