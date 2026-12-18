@@ -187,6 +187,11 @@ Read the page for what you are about to do:
   judge, filing or changing an issue — is said to the person in one line and done after they agree, unless they
   already asked for exactly that. Keeping the project of the work in hand true is the exception: the left column of the
   table in [`references/goals.md`](references/goals.md) is done and said, not asked.
+- Heavy checks run in Everdict, never on your own machine: a whole typecheck, the whole suite, a smoke run, or a gate
+  tried before a loop opens. Send them to `request_gate_check` with the change as its `patch`, and run locally only
+  the tests of the files you changed. The machine may also host the platform, and whole checks from several sessions
+  at once stall it, which ends every evolution's runs (owner, 2026-12-18; [`references/gates.md`](references/gates.md),
+  "Heavy commands").
 - A refusal is an answer, not a glitch: 403 means the key or the person may not, so name the permission and stop; do
   not retry the same call. 404 means it is not there or not visible to this key.
 - "Could not find out" is not "none": a 503 or a timeout is reported as the server not answering, never as an empty

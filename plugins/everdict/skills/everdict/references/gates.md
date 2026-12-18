@@ -32,6 +32,14 @@ script reaches only evolutions opened after it. A gate runs on each report, or o
 The delegate leaves them to the round's gates, which run once on its report. A command narrowed to the files changed
 is another command and runs.
 
+A supervising session does not run them on its own machine either. That includes a whole typecheck, the whole
+suite, a smoke run, and a gate script run on a scratch worktree. Send them to `request_gate_check` with the trial
+fix as its `patch`. Run locally only the tests of the files you changed. The machine a session runs on may also host
+the platform: its scheduler, its services, the herders' heartbeats. Several sessions running whole checks there at
+once starve it. On 2026-12-18 such checks pushed a host with 18 cores to a load of 121. Its scheduler then missed
+two nodes' heartbeats and called them down. It moved every herder, and the delegates' sandboxes on them were lost.
+Three turns of one evolution ended with no report.
+
 ## Requirement gates
 A requirement gate states one of the change's failure modes as a check that fails on the baseline and passes on a
 fix. The supervisor or a separate agent writes it, never the delegate.
@@ -50,7 +58,8 @@ fix. The supervisor or a separate agent writes it, never the delegate.
 ### Trying it before the loop opens
 - On the baseline it fails for the reason it names, and every other assertion passes. Read why, not only that.
 - On a trial fix, written in a scratch worktree and thrown away, it passes. A gate no fix can pass is a defect the
-  delegate would have to dispute.
+  delegate would have to dispute. Prove both through `request_gate_check`, not by running the gate on your own machine
+  (see "Heavy commands").
 - Run the checks with `request_gate_check`, once with no patch and once with the trial fix as the `patch`, and name
   them as `prechecks` when you open. With two or more requirement gates this matters more: when no precheck covers
   the baseline, the check made on opening stops at the first gate that fails, so the others stay unproven and the
