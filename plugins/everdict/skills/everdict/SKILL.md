@@ -132,10 +132,10 @@ known fix still goes through a delegated round, because its gates are what make 
 4. **Open the loop.** `open_evolution` on the issue, with its `design`: the `cause` from step 2, and the `spec` by its
    `path`, or `declined` with why it needs none. The server refuses a spec that is not under `docs/specs`, names
    another issue, is not proposed or accepted, or is labelled above the issue; it keeps the spec as read and briefs
-   every delegate on it. Its requirement gates come from the spec's failure modes.
-   - A requirement gate must fail on the baseline and pass on a simulated fix before the loop opens.
-   - Requirement gates test the spec's failure modes, and someone other than the delegate writes them. Try every gate
-     script on a good tree and on a bad tree before the loop opens.
+   every delegate on it.
+   - Open with the repository's ordinary gates only (its `scripts/gates/profile.json`). Write no requirement gate:
+     the owner turned them off (2026-12-19, EVO-117). The review after landing (step 6) is what reads whether the
+     change meets the spec.
    - Opening moves the issue to in progress by itself; do not move it again.
 5. **Delegate, round by round.** `delegate_evolution_round` names its model. The delegate already gets the cause and
    the spec from the evolution's design; the `hypothesis` says what this round tries.
@@ -147,10 +147,15 @@ known fix still goes through a delegated round, because its gates are what make 
      conversation in a polling loop. For the rounds you supervise, wait with `await_attention` in the background: it
      answers when one needs an answer, a retry or a review, and you act on that round. Do not write a watcher of your
      own. A long turn and what it costs are no reason to stop it: give a delegate and a reviewer no `maxTurns`.
-6. **Review.** Read `list_evolution_gate_runs` and the diff before `review_evolution_round`. A check the report says
-   it skipped is a finding. A change to a trust-critical path gets an independent review before you settle: a fresh
-   agent given the diff, not your conclusions. A rejection is the review, which sends the delegate back to step 5 with
-   its reason; a round you give up is `prune_evolution_round`, which closes its work.
+6. **Review runs beside the landing, not before it.** An evolution is two workloads (owner, 2026-12-19, EVO-117).
+   The work lands on main as soon as its ordinary gates are met: the autopilot accepts, settles and adopts it without
+   waiting for the review actor, and a review finding never sends the delegate back. The review actor still reads
+   every report; once the change has landed, its findings become one issue linked to the evolution's issue, urgent and
+   marked as blocking the deploy when any weighs `blocker` or `major`. Each finding names its kind (bug, edge case,
+   quality, rule, gate miss) and its cause (spec, instruction, missing test, a rule missing or not loaded, skill,
+   knowledge, gate). Fix such an issue through its own evolution. You review by hand only when the autopilot is off
+   or something holds it (a question, a failed gate past its retries); a round you give up is
+   `prune_evolution_round`, which closes its work.
 7. **Look back.** Before the loop closes, ask what it taught: a cause the next person would miss, a gate that was
    wrong, a convention the delegate broke.
    - Each lesson worth keeping is `create_knowledge_entry` with `visibility` workspace, pinned to the product, issue or
@@ -170,6 +175,9 @@ known fix still goes through a delegated round, because its gates are what make 
      (`set_project_line_standing`), post an update when it changes what a reader would believe, and bring the person the completion when every line is met.
    - An evolution that is `abandon_evolution`ed, or an issue cancelled as merged (`cancel_issue`), still gets step 7,
      says where the work went, and `link_issue` points there.
+   - Landing is not deploying. Deploy a repository only up to its deploy point (`GET /products/:id/deploy-point`):
+     the last landed commit before the first landing whose review has not ended or whose blocking issue is still
+     open.
 
 Read the page for what you are about to do:
 

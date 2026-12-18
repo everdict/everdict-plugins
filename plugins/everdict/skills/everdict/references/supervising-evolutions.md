@@ -11,13 +11,14 @@ trust-breaking defects.
 - Run every ordinary gate on the baseline commit; each must pass there. On 2026-12-15 three evolutions opened without
   this and needed six gate amendments: a lint warning already on the baseline, a typecheck short of memory, a file a
   tool rewrites.
-- Write the requirement gates and try them ([`gates.md`](gates.md)).
+- Write no requirement gate (owner, 2026-12-19, EVO-117): the ordinary gates decide the landing, and the review
+  after it reads whether the change meets the spec. Section 1 holds for a gate the owner asks for by name.
 - A change another repository will read (a route, a field) lands and is deployed first. The reader's evolution opens
   after it.
 - Open with the autopilot on, the `boundary` declared (`preserve` unless the issue loosens a rule), a review actor
-  named, and allowed paths that cover what the repository's conventions make a change touch. The autopilot waits for
-  the review actor before it reviews or settles a round, and leaves the round to a person when that review failed or
-  found a `blocker` or a `major`.
+  named, and allowed paths that cover what the repository's conventions make a change touch. The autopilot does not
+  wait for the review actor: a report whose gates are met lands, and the review's findings become an issue after the
+  landing (owner, 2026-12-19, EVO-117).
 - Open with `retryOnGates: 5`, so a report whose gates are not met goes back to its delegate with what they said. The
   delegate runs only targeted checks and leaves the full ones to the round's gates, which run once on its report.
   Telling it to ask gate checks of its own ran every gate twice on the same work (EVE-446, 2026-12-17): turns took
