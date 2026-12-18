@@ -148,6 +148,14 @@ them held one evolution for over three hours.
   `verify_evolution_round` where the frame names a verifier.
 - **A rejection is the review.** To send the delegate back, reject in `review_evolution_round`: its rejection
   becomes the work's next turn. There is no separate tool to reject a report.
+- **The review actor's findings reach the delegate by themselves** (owner, 2026-12-18). A report whose gates met and
+  whose review actor found a blocker or a major goes back to its delegate with no person, at least twice a round,
+  and every rejection, yours included, carries every finding the actor recorded (file, line, rule, fix). Do not copy
+  findings into your reason; write only what the actor did not say. While the actor still runs on a report, its
+  failing gates wait for it, so one turn carries both. Minors and nits alone send nothing back: the autopilot
+  accepts past them, and you file them after landing if they are worth it.
+- **The brief already asks the delegate to run the profile's gate scripts and read the review actor's rules** before
+  it reports. Do not repeat them in constraints; spend constraints on what only this change needs.
 - **A close is the prune.** A round you give up is `prune_evolution_round`, which closes its work and frees its
   branch. There is no separate tool to close the work.
 - **A broken gate is conceded, not bent.** The delegate files a dispute, and you concede it with
@@ -167,9 +175,12 @@ them held one evolution for over three hours.
   the retrospective, never one issue each ([`issues.md`](issues.md)).
 
 ## 5. Landing
-- When the default branch moved, the adoption lands through a merge commit, checked by the frame's gates without the
-  scope gate. Do not push to that branch while a check runs: each push makes it merge and check again.
-- A check not met stalls the adoption (`drift-not-met`). Read the check's tail before anything else.
+- An evolution's gates run only on a report (owner, 2026-12-18): not on the baseline at opening, and not on a clean
+  merge at landing. When the default branch moved, the adoption lands through a merge commit with no gate run on it;
+  a merge whose conflicts an AI resolved is the one the owner asked to keep gated. Prove a baseline or a merge
+  yourself with `request_gate_check` when you doubt it.
+- A check not met on a resolved merge stalls the adoption (`drift-not-met`). Read the check's tail before anything
+  else.
 - A stalled landing whose failure is the gate's, not the change's, is landed by hand only with the owner's yes: push
   the checked merge commit as a fast-forward while the branch is still its first parent, then `relaunch_adoption`, so
   Everdict records it landed.
