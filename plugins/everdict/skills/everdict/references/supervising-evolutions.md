@@ -226,9 +226,8 @@ them held one evolution for over three hours.
   Everdict is written by the same rule as always: one true of every repository in this plugin, one true of a single
   repository in its own `scripts/gates/README.md`.
 - The retrospective is recorded before the adoption, as steps 7 and 8 of [`everdict`](../SKILL.md) say (after
-  `settle_evolution`, before `adopt`), so it cannot name the review's issue: the review runs after the landing. When
-  the review ends, link its issue to the evolution's issue (`link_issue`), and keep a lesson from it as a knowledge
-  entry.
+  `settle_evolution`, before `adopt`), so it does not name the review: the review runs after the landing. When the
+  review ends, keep a lesson from it as a knowledge entry.
 - The review's issue about a landing goes in the project of the evolution's issue (`update_issue` with a `reason`)
   before you open its evolution, so the fix counts toward the same goal.
 - Resolve the issue with its evidence: the evolution, the round, the model, the gate run, the pull request and the
