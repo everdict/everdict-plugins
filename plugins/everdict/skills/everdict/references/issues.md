@@ -50,8 +50,9 @@ project needs beyond one spec is kept the same way, as the steps of its plan ([`
   `create_issue` call itself, after you searched `list_projects`. When no project fits, make one under the initiative
   it serves first ([`goals.md`](goals.md)) only for an outcome the person asked for. For a finding or review issue
   nobody asked a goal for, propose the project and wait for agreement, or file it with no project and say why. When
-  no initiative fits, ask the person: making an initiative is theirs. An issue that is whole by itself has none, and
-  you say so.
+  no initiative fits either, ask the person: making an initiative is theirs unless they stated the direction
+  ([`goals.md`](goals.md)). An issue that is whole by itself, or a finding filed while its project waits for
+  agreement, has none, and you say why.
 - The `assignee` is the person who will work it. Assign yourself only an issue you take up now; one filed for later
   goes to whoever will work it, or has none, and you say so in the call. Never default to your own id from `get_me`.
 - The description lists the parts in order and ends with the conditions that mean it is done.
