@@ -138,6 +138,14 @@ known fix still goes through a delegated round, because its gates are what make 
    - Name the project's line in the brief's `why`: the delegate is given the issue, never the project
      ([`references/goals.md`](references/goals.md)). Work that is whole by itself, or a finding filed while its
      project waits for agreement, has no project, and you say why when you file it.
+   - **A change across repositories is a parent issue and one child issue per repository** (owner, 2026-12-19). A loop
+     works one repository, so each repository gets its own issue, made with `create_issue` and its `parent` set to the
+     parent issue, and one that must land first is named in the later one's `blockedBy`. The parent is where the
+     whole change is written: the goal, the cause, the contract between the repositories (the route, the field, the
+     message, what each side may assume) and the deploy order. Each child's brief repeats the part of the contract
+     its repository keeps, and says which child it waits for. The parent carries no loop of its own, is not reviewed,
+     and is resolved when its children are ([`references/supervising-evolutions.md`](references/supervising-evolutions.md), "A change across
+     repositories").
    - Group work by repository and code path, one issue per loop. Every loop costs a sandbox, a full gate run and a
      review, so small issues are expensive. Merge the open small ones on the same code before you open the loop
      ([`references/issues.md`](references/issues.md)). The issue that stays, and the one a merge makes, is in the same
@@ -156,6 +164,9 @@ known fix still goes through a delegated round, because its gates are what make 
    - Open with the repository's ordinary gates only (its `scripts/gates/profile.json`). Write no requirement gate:
      the owner turned them off (2026-12-19, EVO-117). The review after landing (step 6) is what reads whether the
      change meets the spec.
+   - Name no `reviewActor`. There is no review of a round: the landed change is reviewed once, as its own workload,
+     with the default review method (`everdict-review`), and the round's delegate is never sent back by it (owner,
+     2026-12-19).
    - Opening moves the issue to in progress by itself; do not move it again.
 5. **Delegate, round by round.** `delegate_evolution_round` names its model. The delegate already gets the cause and
    the spec from the evolution's design; the `hypothesis` says what this round tries.
@@ -167,17 +178,31 @@ known fix still goes through a delegated round, because its gates are what make 
      conversation in a polling loop. For the rounds you supervise, wait with `await_attention` in the background: it
      answers when one needs an answer, a retry or a review, and you act on that round. Do not write a watcher of your
      own. A long turn and what it costs are no reason to stop it: give a delegate and a reviewer no `maxTurns`.
-6. **Review runs beside the landing, not before it.** An evolution is two workloads (owner, 2026-12-19, EVO-117).
-   The work lands on main as soon as its ordinary gates are met: the autopilot accepts, settles and adopts it without
-   waiting for the review actor, and a review finding never sends the delegate back. The review actor still reads
-   every report; once the change has landed, its findings become one issue linked to the evolution's issue, urgent and
-   marked as blocking the deploy when any weighs `blocker` or `major`. Each finding names its kind (bug, edge case,
-   quality, rule, gate miss) and its cause (spec, instruction, missing test, a rule missing or not loaded, skill,
-   knowledge, gate). Fix such an issue through its own evolution, and when you take it up put it in the project of
-   the evolution's issue it came from (`update_issue` with a `reason`), so the fix counts toward the same goal.
-   You review by hand only when the autopilot is off
-   or something holds it (a question, a failed gate past its retries); a round you give up is
-   `prune_evolution_round`, which closes its work.
+6. **The review runs after the landing, as its own workload.** There is no review of a round: the work lands on main
+   as soon as its ordinary gates are met, and the autopilot accepts, settles and adopts it. A finding never sends the
+   delegate back (owner, 2026-12-19, EVO-117). Once an issue is resolved, a review workload reads it with the
+   `everdict-review` skill, one review for each resolved issue, whether a loop landed it or a person did by hand. It
+   asks two things only: was it done as the issue's plan said, and is it well made. It looks at the code first, and
+   only when the code has a problem does it read the plan and the trace for the gap in the repository's harness that
+   let the problem through. Whether the issue's cause and design were right is not its question, and neither is
+   main as a whole or how landings meet. Read what it left:
+   - Its findings become one issue linked to the evolution's issue, a list ordered by harm. Each finding names its
+     kind and severity, and a harness gap names the repository, the file to change and the proof
+     ([`everdict-review`](../everdict-review/SKILL.md)). Read it with `get_issue`; `get_workload` and
+     `read_workload_timeline` say how the workload ran, and `list_workloads` finds it when the issue does not.
+     No review issue means the review passed the code, or it has not ended: `get_workload` says which.
+   - A finding is **critical** only when it is one of four things: a security hole, data loss, a broken contract or
+     a service that will not start. Only a critical finding blocks the deploy; every other finding is an ordinary
+     issue and holds nothing back. Do not deploy past a blocking issue
+     ([`references/supervising-evolutions.md`](references/supervising-evolutions.md), "After landing").
+   - Fix it through its own evolution, and when you take it up put it in the project of the evolution's issue it
+     came from (`update_issue` with a `reason`), so the fix counts toward the same goal. A harness gap is fixed where
+     the gap is: a lesson true of every repository in this plugin, one true of a single repository in that
+     repository's `scripts/gates/README.md`. A finding you judge wrong is answered on the issue with why.
+   - A change across repositories is reviewed child by child. The parent is not reviewed; each child's review reads
+     the parent's contract and checks its own side of it.
+   You review by hand only when the autopilot is off or something holds it (a question, a failed gate past its
+   retries); a round you give up is `prune_evolution_round`, which closes its work.
 7. **Look back.** Before the loop closes, ask what it taught: a cause the next person would miss, a gate that was
    wrong, a convention the delegate broke.
    - Each lesson worth keeping is `create_knowledge_entry` with `visibility` workspace, pinned to the product, issue or
@@ -208,6 +233,7 @@ Read the page for what you are about to do:
 | plan, choose or start work of any kind, or report on it | [`references/goals.md`](references/goals.md): the goal it serves, the loop toward it, writing its lines, updates, completion |
 | file, size or merge an issue | [`references/issues.md`](references/issues.md): what is worth an issue, and how large one is |
 | supervise a loop | [`references/supervising-evolutions.md`](references/supervising-evolutions.md): opening, the brief, watching, standstills, review, landing; each rule comes from a loop that went wrong |
+| review a resolved issue, or read a review's findings | the `everdict-review` skill: the two questions, what it leaves unread, finding kinds and severity, what blocks a deploy, harness gaps, the parent's contract, the `REVIEW.json` it writes |
 | write or change a gate | [`references/gates.md`](references/gates.md): the repository's gate profile, requirement gates, how to try them |
 | work a round as its delegate | [`references/delegate.md`](references/delegate.md): what a delegate does and reports |
 | open, work or land on a repository | its own `scripts/gates/README.md`, where it has one: its gates, its trust-critical paths, how it deploys |

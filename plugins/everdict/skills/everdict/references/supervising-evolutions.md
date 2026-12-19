@@ -15,10 +15,28 @@ trust-breaking defects.
   after it reads whether the change meets the spec. Section 1 holds for a gate the owner asks for by name.
 - A change another repository will read (a route, a field) lands and is deployed first. The reader's evolution opens
   after it.
-- Open with the autopilot on, the `boundary` declared (`preserve` unless the issue loosens a rule), a review actor
-  named, and allowed paths that cover what the repository's conventions make a change touch. The autopilot does not
-  wait for the review actor: a report whose gates are met lands, and the review's findings become an issue after the
-  landing (owner, 2026-12-19, EVO-117).
+
+## A change across repositories
+A loop works one repository, so a change that touches several is a parent issue and one child issue per repository
+(owner, 2026-12-19).
+- The parent holds what no child can: the contract between the repositories (the route's path, body and refusals, the
+  field and its meaning, what a reader may assume of a writer that has not deployed yet) and the deploy order. Write
+  it so a child's delegate and its review can decide from it alone.
+- Each child is made with `create_issue`, its `parent` the parent issue and its `blockedBy` the children that must land
+  first, which is the deploy order written where the tools read it. The writer's child blocks the reader's. Children
+  that do not depend on each other have no `blockedBy` between them and open together.
+- A child's brief repeats the part of the contract its repository keeps, and names the parent. The spec of a child
+  is its own; the parent is what the review reads when it asks whether a child did what was said.
+- Open a child's evolution when what it is `blockedBy` has landed and is deployed up to its deploy point (section 6).
+- Each child's review reads the parent's contract and checks its own side of it. A child that follows its brief and
+  breaks the contract is a finding on the child; a contract that was wrong is corrected in the parent, which the
+  review does not judge.
+- The parent has no evolution and is not reviewed. It is resolved when every child is, and its last line says where
+  each landed.
+- Open with the autopilot on, the `boundary` declared (`preserve` unless the issue loosens a rule), no `reviewActor`,
+  and allowed paths that cover what the repository's conventions make a change touch. A round has no review: a report
+  whose gates are met lands, and the landed change is reviewed afterwards as its own workload, with the
+  `everdict-review` skill (owner, 2026-12-19). Its findings become an issue and never reach the delegate.
 - Open with `retryOnGates: 5`, so a report whose gates are not met goes back to its delegate with what they said. The
   delegate runs only targeted checks and leaves the full ones to the round's gates, which run once on its report.
   Telling it to ask gate checks of its own ran every gate twice on the same work (EVE-446, 2026-12-17): turns took
@@ -111,7 +129,7 @@ number.
   every round that key supervises. Name in `evolution` the ones you opened or took over in this session.
 - A round left 15 minutes after it needs you also notifies you and the evolution's opener ("evolution_round_unattended"
   in `list_notifications`). Treat that notification as a wake-up you missed.
-- **Give a round no bound.** Leave `maxTurns` out for the delegate and the review actor, which everdict-api reads as
+- **Give a round no bound.** Leave `maxTurns` out for the delegate (and a review actor, on an older round), which everdict-api reads as
   none, and never stop or prune a round for how long it runs or what it costs (the owner, 2026-12-15). A delegate
   bound to 150 turns on a five-screen change ended without a commit, and its work was lost. Between wake-ups, look
   only for a round that stands still; `read_evolution_cost` says what a loop spent, never when to stop it.
@@ -160,14 +178,11 @@ them held one evolution for over three hours.
   `verify_evolution_round` where the frame names a verifier.
 - **A rejection is the review.** To send the delegate back, reject in `review_evolution_round`: its rejection
   becomes the work's next turn. There is no separate tool to reject a report.
-- **The review actor's findings reach the delegate by themselves** (owner, 2026-12-18). A report whose gates met and
-  whose review actor found a blocker or a major goes back to its delegate with no person, at least twice a round,
-  and every rejection, yours included, carries every finding the actor recorded (file, line, rule, fix). Do not copy
-  findings into your reason; write only what the actor did not say. While the actor still runs on a report, its
-  failing gates wait for it, so one turn carries both. Minors and nits alone send nothing back: the autopilot
-  accepts past them, and you file them after landing if they are worth it.
-- **The brief already asks the delegate to run the profile's gate scripts and read the review actor's rules** before
-  it reports. Do not repeat them in constraints; spend constraints on what only this change needs.
+- **A round has no review actor** (owner, 2026-12-19). A report whose gates are met is accepted, and what a review
+  finds after the landing never goes back to the delegate (section 6). Rounds opened before that date may still name
+  a `reviewActor`: its findings reached the delegate by themselves, and a blocker or a major sent the report back.
+- **The brief already asks the delegate to run the profile's gate scripts and read the repository's own rules**
+  (its `CLAUDE.md`) before it reports. Do not repeat them in constraints; spend constraints on what only this change needs.
 - **A close is the prune.** A round you give up is `prune_evolution_round`, which closes its work and frees its
   branch. There is no separate tool to close the work.
 - **A broken gate is conceded, not bent.** The delegate files a dispute, and you concede it with
@@ -199,7 +214,17 @@ them held one evolution for over three hours.
 - A migration's number is checked above every one on the default branch at the final merge.
 
 ## 6. After landing
-- A merged change is not a deployed one. Do not deploy a trust-critical change until its independent review is done.
+- A merged change is not a deployed one. The landed change is reviewed as its own workload, with the `everdict-review`
+  skill: for each resolved issue, was it done as the spec said, and is it well made. Do not deploy a
+  trust-critical change until that review has ended. Its findings are an issue linked to the evolution's issue; only
+  a critical finding (security, data loss, contract or won't start) blocks the deploy, and any other waits like any
+  issue.
+- Read the review's issue with `get_issue`, and the workload that wrote it with `get_workload` and
+  `read_workload_timeline`. Fix it through its own evolution, with a failing test per defect. A finding about the
+  harness (a gap in the instructions, the gates or the knowledge the delegate worked from) is fixed where the gap is:
+  a lesson true of every repository in this plugin, one true of a single repository in its own
+  `scripts/gates/README.md`.
+- Write the retrospective when the review ends, with the review issue's number in `learned`.
 - The review's issue about a landing goes in the project of the evolution's issue (`update_issue` with a `reason`)
   before you open its evolution, so the fix counts toward the same goal.
 - Resolve the issue with its evidence: the evolution, the round, the model, the gate run, the pull request and the
