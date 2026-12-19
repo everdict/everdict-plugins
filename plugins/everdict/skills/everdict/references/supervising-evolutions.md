@@ -78,6 +78,17 @@ A gate that asks "was it built?" passes code that is built wrong.
   to 2026-12-18, most delegates' questions asked whether a choice they had already made was acceptable: a new field,
   a default value, a case the spec left open. Each held its round for minutes to hours. Name the defaults, the
   limits and the edge cases in the spec. Do not add a constraint that asks the delegate to check with you.
+- **Never write "do not ask questions" in a round's constraints.** All 41 briefs of 2026-12-19 carried it, and the
+  delegates put work off instead: the review found 31 points in those rounds, 6 of them major. A delegate that may not
+  ask still meets a requirement it cannot build, and then it guesses or leaves the part out. A delegate asks what it
+  cannot decide ([`delegate.md`](delegate.md)); the questions you save are the ones the brief answers.
+- **Remove a constraint that collides with a requirement before you delegate.** Read each constraint against each
+  "done when" line, and each line against what the sandbox can do (no browser, no origin, no database). Where they
+  collide, change the constraint, move the part to yourself ("done after landing, by the supervisor"), or change the
+  requirement. Never send both and leave the delegate to find out.
+- **A merged issue's body is the brief.** When you merged issues (`issues.md`), send the kept issue's whole body as
+  the round's brief, with every part it took in. A shortened summary drops the parts, and the delegate builds what is
+  left.
 - **Keep a round reviewable.** About 1,500 changed lines is the most a review reads well. One issue may land through
   several rounds or adoptions. "One issue" does not mean "one pull request".
 
@@ -189,6 +200,8 @@ them held one evolution for over three hours.
 
 ## 6. After landing
 - A merged change is not a deployed one. Do not deploy a trust-critical change until its independent review is done.
+- The review's issue about a landing goes in the project of the evolution's issue (`update_issue` with a `reason`)
+  before you open its evolution, so the fix counts toward the same goal.
 - Resolve the issue with its evidence: the evolution, the round, the model, the gate run, the pull request and the
   merged commit.
 - A defect found after landing goes back to the same issue as a fix round, with a failing test per defect. It also

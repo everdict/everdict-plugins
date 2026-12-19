@@ -32,6 +32,7 @@ by layer, file or repository step.
 
 ## Findings a review leaves
 - All the findings one review leaves for later are one issue, a list ordered by harm, never one issue per finding.
+  Put it in the project of the issue whose evolution was reviewed.
 - Findings about the same feature from several reviews go into the same issue. Look for it before filing.
 - An issue for later work names what it follows with `link_issue` (`follows`).
 
@@ -45,12 +46,15 @@ project needs beyond one spec is kept the same way, as the steps of its plan ([`
 - The `brief`'s `why` carries evidence: what happened, when, how often. Say so when it was only read in the code.
 - The priority follows the harm seen. A defect that has not happened is `low`, unless it loses data, crosses a
   security boundary or blocks a landing.
-- The `project` is the one whose line it moves, and the `why` names the line. An issue that is whole by itself has none
-  ([`goals.md`](goals.md)).
+- The `project` is the one whose line it moves, and the `why` names the line. Set it, and the `assignee`, in the
+  `create_issue` call itself, after you searched `list_projects`; when no project fits, make one under the initiative
+  it serves first ([`goals.md`](goals.md)). An issue that is whole by itself has none, and you say so.
 - The description lists the parts in order and ends with the conditions that mean it is done.
 
 ## Merging small issues
-1. Choose the issue that stays: the one with the largest part, or a new one when none covers the others.
+1. Choose the issue that stays: the one with the largest part, or a new one when none covers the others. It is in
+   the project of the issues it takes in; when they are in different projects, choose the one whose line the whole
+   moves and say so in the `because` of each `cancel_issue`.
 2. Check each part against the code as it is now and leave out what is already done. Move the rest over with enough
    text that nobody needs the old issue.
 3. `cancel_issue` each old one, its `because` naming the issue and the part it became. Prefer it to `delete_issue`,
