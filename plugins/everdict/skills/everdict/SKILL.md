@@ -104,7 +104,8 @@ work on a product, `get_task_context` with its anchors reads what the workspace 
 **File an issue, sparingly.** Each issue costs a whole loop. Before any `create_issue` or `file_product_issue`, read
 [`references/issues.md`](references/issues.md), then take the first that fits: fix the finding in the change at hand,
 add it to the open issue on the same code, leave it as a line in the review, or file it. File it only when a person
-would notice it done and it can be finished and checked by itself. All that one review leaves for later is one issue,
+would notice it done and it can be finished and checked by itself. When you file it, give it its project and its
+assignee in the same call (step 1 of the evolution below). All that one review leaves for later is one issue,
 never one each, and a spec's later slices stay in the spec until they start.
 
 ## Fix through an evolution, in order
@@ -115,13 +116,21 @@ sees why it was done, how, by which loop, and what was learned. Do not skip a st
 known fix still goes through a delegated round, because its gates are what make it trustworthy.
 
 1. **Pick the issue.** Choose one the others are not holding (see "Others are working here too"), and claim it.
-   - A new issue is `create_issue` with its `brief` and the owner's words as `requestSource`, then `link_issue` to
-     what it came from. The `note` says how: "found while deploying X", "seeded from X's round 1", "merged in from X".
-   - Place it in the project whose line it moves, and name that line in the brief's `why`: the delegate is given the
-     issue, never the project ([`references/goals.md`](references/goals.md)).
+   - Before you create an issue, settle which project the work belongs to: search `list_projects` (planned and
+     in_progress) and read the candidates. When none fits, make one under the initiative it serves (`create_project`,
+     [`references/goals.md`](references/goals.md)) before the issue, never after. An issue made with no project, or
+     no assignee, is the mistake this step prevents: on 2026-12-19 a supervisor's issues had no project, assignee or
+     initiative.
+   - A new issue is `create_issue` with its `brief`, the owner's words as `requestSource`, the `project` it moves and
+     the `assignee` (yourself, from `get_me`, unless the person names another), then `link_issue` to what it came
+     from. The `note` says how: "found while deploying X", "seeded from X's round 1", "merged in from X".
+   - Name the project's line in the brief's `why`: the delegate is given the issue, never the project
+     ([`references/goals.md`](references/goals.md)). Only work that is whole by itself has no project, and you say
+     so when you file it.
    - Group work by repository and code path, one issue per loop. Every loop costs a sandbox, a full gate run and a
      review, so small issues are expensive. Merge the open small ones on the same code before you open the loop
-     ([`references/issues.md`](references/issues.md)).
+     ([`references/issues.md`](references/issues.md)). The issue that stays, and the one a merge makes, is in the same
+     project as the issues it takes in.
 2. **Find the cause.** Read before you decide: `get_task_context` on the issue and the product, the evidence it cites
    (`read_run_timeline`, `get_evaluation_evidence`, `diff_evaluations`), and the code. Write the cause on the issue
    with `write_comment`: what is wrong, why, and the evidence by its id. A cause you could not confirm says so.
@@ -153,7 +162,8 @@ known fix still goes through a delegated round, because its gates are what make 
    every report; once the change has landed, its findings become one issue linked to the evolution's issue, urgent and
    marked as blocking the deploy when any weighs `blocker` or `major`. Each finding names its kind (bug, edge case,
    quality, rule, gate miss) and its cause (spec, instruction, missing test, a rule missing or not loaded, skill,
-   knowledge, gate). Fix such an issue through its own evolution. You review by hand only when the autopilot is off
+   knowledge, gate). Fix such an issue through its own evolution, and when you take it up put it in the project of
+   the evolution's issue it came from (`update_issue` with a `reason`), so the fix counts toward the same goal. You review by hand only when the autopilot is off
    or something holds it (a question, a failed gate past its retries); a round you give up is
    `prune_evolution_round`, which closes its work.
 7. **Look back.** Before the loop closes, ask what it taught: a cause the next person would miss, a gate that was

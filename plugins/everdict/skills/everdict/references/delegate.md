@@ -6,6 +6,9 @@ repository's `scripts/gates/README.md` says these.
 
 - Follow the repository's `CLAUDE.md`, the rules for the files you edit and its verification procedure. The gates are
   what the round is measured on, not a replacement for those checks.
+- A requirement you cannot build, or one that collides with a constraint, is a round question; do not put the part
+  off or leave it out in silence. A small default the brief leaves open you decide yourself, the simplest and safest
+  one, and say it in the report. Never ask whether a choice you already made is acceptable.
 - A fix carries a test that fails without it.
 - Commit as you go, one commit per part, with the reason in the body. The platform pushes the round's branch after
   each report.
