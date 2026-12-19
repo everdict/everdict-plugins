@@ -177,7 +177,7 @@ known fix still goes through a delegated round, because its gates are what make 
    - Gates, delegates and adoptions take minutes. Keep answering the person meanwhile, and never hold the
      conversation in a polling loop. For the rounds you supervise, wait with `await_attention` in the background: it
      answers when one needs an answer, a retry or a review, and you act on that round. Do not write a watcher of your
-     own. A long turn and what it costs are no reason to stop it: give a delegate and a reviewer no `maxTurns`.
+     own. A long turn and what it costs are no reason to stop it: give a delegate no `maxTurns`.
 6. **The review runs after the landing, as its own workload.** There is no review of a round: the work lands on main
    as soon as its ordinary gates are met, and the autopilot accepts, settles and adopts it. A finding never sends the
    delegate back (owner, 2026-12-19, EVO-117). Once an issue is resolved, a review workload reads it with the
@@ -197,8 +197,9 @@ known fix still goes through a delegated round, because its gates are what make 
      ([`references/supervising-evolutions.md`](references/supervising-evolutions.md), "After landing").
    - Fix it through its own evolution, and when you take it up put it in the project of the evolution's issue it
      came from (`update_issue` with a `reason`), so the fix counts toward the same goal. A harness gap is fixed where
-     the gap is: a lesson true of every repository in this plugin, one true of a single repository in that
-     repository's `scripts/gates/README.md`. A finding you judge wrong is answered on the issue with why.
+     the gap is: in the `harnessFile` the review names, in the repository it names. What the lesson says about
+     working through Everdict goes by the usual rule: one true of every repository in this plugin, one true of a single
+     repository in its `scripts/gates/README.md`. A finding you judge wrong is answered on the issue with why.
    - A change across repositories is reviewed child by child. The parent is not reviewed; each child's review reads
      the parent's contract and checks its own side of it.
    You review by hand only when the autopilot is off or something holds it (a question, a failed gate past its
