@@ -27,7 +27,8 @@ is, so it is exactly this shape.
 - `evidence`: an array of strings, the run or trace ids and the round question numbers that show the gap
   ([`harness-gaps.md`](harness-gaps.md)).
 - `plainMistakes`: an array of numbers, each the position of a finding in `stage1.findings`, counted from 1. A finding
-  is a gap, a plain mistake, or both; a finding in neither list was not analysed.
+  that has a gap stays out of this list even if it is also a mistake ([`harness-gaps.md`](harness-gaps.md)). A
+  `harnessGaps` entry names no finding, so a finding missing from this list may or may not have a gap.
 - Use only the fields above, and write nothing outside the one JSON object.
 
 ## Size

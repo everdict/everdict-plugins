@@ -26,7 +26,9 @@ Two questions, and no others:
 - **Main as a whole.** Whether main still passes its gates, and whether two landings collide, belong to the gates and
   the landing. Judge this issue's change, not the branch it joined.
 - **A parent issue.** An issue that has children (`parent` points at it) holds a goal and a contract, and has no code.
-  It is not reviewed. Each child's review reads its contract ([`references/parent-contract.md`](references/parent-contract.md)).
+  It is not reviewed. If you are handed one, write `REVIEW.json` with `stage1.outcome` `pass`, `stage2` null, and
+  stop: a workload that writes no file is failed and run again. Each child's review reads its contract
+  ([`references/parent-contract.md`](references/parent-contract.md)).
 - **What the gates measured.** A gate that passed is not re-run here, and heavy checks never run on your own machine
   (`request_gate_check`, if one is the only way to know).
 

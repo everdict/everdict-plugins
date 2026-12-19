@@ -15,6 +15,14 @@ trust-breaking defects.
   after it reads whether the change meets the spec. Section 1 holds for a gate the owner asks for by name.
 - A change another repository will read (a route, a field) lands and is deployed first. The reader's evolution opens
   after it.
+- Open with the autopilot on, the `boundary` declared (`preserve` unless the issue loosens a rule), no `reviewActor`,
+  and allowed paths that cover what the repository's conventions make a change touch. A round has no review: a report
+  whose gates are met lands, and the landed change is reviewed afterwards as its own workload, with the
+  `everdict-review` skill (owner, 2026-12-19). Its findings become an issue and never reach the delegate.
+- Open with `retryOnGates: 5`, so a report whose gates are not met goes back to its delegate with what they said. The
+  delegate runs only targeted checks and leaves the full ones to the round's gates, which run once on its report.
+  Telling it to ask gate checks of its own ran every gate twice on the same work (EVE-446, 2026-12-17): turns took
+  three times as long and the round's gates passed no more often.
 
 ## A change across repositories
 A loop works one repository, so a change that touches several is a parent issue and one child issue per repository
@@ -33,14 +41,6 @@ A loop works one repository, so a change that touches several is a parent issue 
   review does not judge.
 - The parent has no evolution and is not reviewed. It is resolved when every child is, and its last line says where
   each landed.
-- Open with the autopilot on, the `boundary` declared (`preserve` unless the issue loosens a rule), no `reviewActor`,
-  and allowed paths that cover what the repository's conventions make a change touch. A round has no review: a report
-  whose gates are met lands, and the landed change is reviewed afterwards as its own workload, with the
-  `everdict-review` skill (owner, 2026-12-19). Its findings become an issue and never reach the delegate.
-- Open with `retryOnGates: 5`, so a report whose gates are not met goes back to its delegate with what they said. The
-  delegate runs only targeted checks and leaves the full ones to the round's gates, which run once on its report.
-  Telling it to ask gate checks of its own ran every gate twice on the same work (EVE-446, 2026-12-17): turns took
-  three times as long and the round's gates passed no more often.
 
 ## Keep several evolutions in flight
 Evolutions finished per hour are the evolutions open at once divided by how long one takes. From 2026-12-07 to
@@ -222,12 +222,17 @@ them held one evolution for over three hours.
 - Read the review's issue with `get_issue`, and the workload that wrote it with `get_workload` and
   `read_workload_timeline`. Fix it through its own evolution, with a failing test per defect. A finding about the
   harness (a gap in the instructions, the gates or the knowledge the delegate worked from) is fixed where the gap is:
-  a lesson true of every repository in this plugin, one true of a single repository in its own
-  `scripts/gates/README.md`.
-- Write the retrospective when the review ends, with the review issue's number in `learned`.
+  in the `harnessFile` the review names, in the repository it names. What the lesson says about working through
+  Everdict is written by the same rule as always: one true of every repository in this plugin, one true of a single
+  repository in its own `scripts/gates/README.md`.
+- The retrospective is recorded before the adoption, as steps 7 and 8 of [`everdict`](../SKILL.md) say (after
+  `settle_evolution`, before `adopt`), so it cannot name the review's issue: the review runs after the landing. When
+  the review ends, link its issue to the evolution's issue (`link_issue`), and keep a lesson from it as a knowledge
+  entry.
 - The review's issue about a landing goes in the project of the evolution's issue (`update_issue` with a `reason`)
   before you open its evolution, so the fix counts toward the same goal.
 - Resolve the issue with its evidence: the evolution, the round, the model, the gate run, the pull request and the
   merged commit.
-- A defect found after landing goes back to the same issue as a fix round, with a failing test per defect. It also
-  goes into the repository's record of defects that passed every test, so the next loop's gates are drawn from it.
+- A defect found after landing is fixed through the review issue's own evolution, never as a new round of the
+  resolved issue. It also goes into the repository's record of defects that passed every test, so the next loop's
+  gates are drawn from it.
