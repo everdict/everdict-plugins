@@ -3,7 +3,8 @@
 What is true of this repository alone when an evolution works it; the procedure itself is the `everdict` skill.
 
 - `profile.json` names the gates an evolution runs: w2 `check.sh` (the repository's one check, `scripts/check.mjs`,
-  and `claude plugin validate` where the CLI is installed) and w5 `scope.sh <baseline commit> <allowed path>...`.
+  and `claude plugin validate` where the CLI is installed) and w3 `scope.sh <baseline commit> <allowed path>...`. A profile's gate ids follow one another from w2, with no gap
+  (everdict-api refuses a profile whose id falls past the frame's criteria).
 - There is no typecheck or test suite: the plugin is markdown, manifests and MCP configs. A frame's quality gate is
   `sh scripts/gates/check.sh`, not `pnpm typecheck`.
 - A tool name the markdown uses must be in `pin/everdict-api-tools.json`. A tool everdict-api has not deployed yet

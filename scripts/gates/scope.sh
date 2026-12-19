@@ -1,5 +1,5 @@
 #!/bin/sh
-# w5: the change stays inside the allowed paths.
+# w3: the change stays inside the allowed paths.
 # Usage: scope.sh <baseline commit> <allowed path>...
 # An allowed path ending in / allows everything under it; any other names one file.
 base=$1

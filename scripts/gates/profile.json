@@ -1,4 +1,4 @@
 {
   "w2": { "script": "scripts/gates/check.sh", "timeoutSeconds": 300 },
-  "w5": { "script": "scripts/gates/scope.sh", "timeoutSeconds": 120 }
+  "w3": { "script": "scripts/gates/scope.sh", "timeoutSeconds": 120 }
 }
