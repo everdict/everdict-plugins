@@ -105,8 +105,9 @@ work on a product, `get_task_context` with its anchors reads what the workspace 
 [`references/issues.md`](references/issues.md), then take the first that fits: fix the finding in the change at hand,
 add it to the open issue on the same code, leave it as a line in the review, or file it. File it only when a person
 would notice it done and it can be finished and checked by itself. When you file it, give it its project and its
-assignee in the same call, on the conditions of step 1 of the evolution below. All that one review leaves for later is one issue,
-never one each, and a spec's later slices stay in the spec until they start.
+assignee in the same call, on the conditions of step 1 of the evolution below.
+All that one review leaves for later is one issue, never one each, and a spec's later slices stay in the spec until
+they start.
 
 ## Fix through an evolution, in order
 This is how a change to a repository is made. Other work goes as [`references/goals.md`](references/goals.md) says.
@@ -122,8 +123,8 @@ known fix still goes through a delegated round, because its gates are what make 
        [`references/goals.md`](references/goals.md)) before the issue, never after;
      - for a finding or review issue nobody asked a goal for, propose the project and wait for agreement, or file the
        issue with no project and say why;
-     - when no initiative fits either, ask the person: making an initiative is theirs
-       ([`references/goals.md`](references/goals.md)).
+     - when no initiative fits either, ask the person: making an initiative is theirs unless they stated the
+       direction ([`references/goals.md`](references/goals.md)).
 
      An issue made with no project, or no assignee, and no word said why, is the mistake this step prevents: on
      2026-12-19 a supervisor's issues had no project, assignee or initiative.
@@ -135,8 +136,8 @@ known fix still goes through a delegated round, because its gates are what make 
      assignee, and you say so in the call. Never default to your own id: it marks the issue as held by someone who
      will not work it.
    - Name the project's line in the brief's `why`: the delegate is given the issue, never the project
-     ([`references/goals.md`](references/goals.md)). Only work that is whole by itself has no project, and you say
-     so when you file it.
+     ([`references/goals.md`](references/goals.md)). Work that is whole by itself, or a finding filed while its
+     project waits for agreement, has no project, and you say why when you file it.
    - Group work by repository and code path, one issue per loop. Every loop costs a sandbox, a full gate run and a
      review, so small issues are expensive. Merge the open small ones on the same code before you open the loop
      ([`references/issues.md`](references/issues.md)). The issue that stays, and the one a merge makes, is in the same
