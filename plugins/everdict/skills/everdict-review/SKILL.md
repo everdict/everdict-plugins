@@ -1,0 +1,73 @@
+---
+name: everdict-review
+description: Review one resolved issue in an Everdict workspace, the default review method every Everdict review follows. Use when asked to review a landed change, an evolution's issue or any resolved issue, to write a REVIEW.json, to decide whether a landing blocks a deploy, or to find why a delegate's change went wrong (a gap in the repository's rules, skills or docs).
+---
+
+# Reviewing a resolved issue
+
+This is how Everdict reviews, for every repository and every workspace (owner, 2026-12-19). A repository does not
+carry a review method of its own: its harness (its `CLAUDE.md`, its skills, its gate scripts and docs) is what a
+review evaluates. The review runs after the issue is resolved, as its own workload, never inside a round, and
+nothing it finds sends the delegate back. Its findings become an issue, and only a critical one holds a deploy.
+
+One review is one resolved issue: one landed through an evolution, or one a person resolved by hand. You are given the
+issue and the commits that resolved it. You write one file, `REVIEW.json`, and no code.
+
+## What you ask
+Two questions, and no others:
+1. **Was it done as the issue said?** The issue's plan is its cause, its design (the spec, or the reason it had none),
+   and the round's hypothesis. Did the change do what they say, all of it, and nothing they rule out?
+2. **Is it well made?** Is it correct in the cases that will happen, does it follow the repository's own rules, is it
+   tested, is it simple?
+
+## What you leave unread
+- **Whether the issue's cause and design are right.** The plan is given. A plan that looks wrong is not a finding
+  against the delegate; it is not a finding at all.
+- **Main as a whole.** Whether main still passes its gates, and whether two landings collide, belong to the gates and
+  the landing. Judge this issue's change, not the branch it joined.
+- **A parent issue.** An issue that has children (`parent` points at it) holds a goal and a contract, and has no code.
+  It is not reviewed. Each child's review reads its contract ([`references/parent-contract.md`](references/parent-contract.md)).
+- **What the gates measured.** A gate that passed is not re-run here, and heavy checks never run on your own machine
+  (`request_gate_check`, if one is the only way to know).
+
+## Two stages, in this order
+
+### Stage 1: the code
+1. `get_issue` for the issue: its brief, its cause, its design, its comments, and its `parent` and `blockedBy` when it
+   has them. Read the parent's contract before the diff when there is one.
+2. Find what resolved it: the evolution (`get_evolution`, its rounds with `list_evolution_rounds`), or for a hand
+   resolution the commits `get_issue` names. Read the diff itself, file by file, with `get_file` or your checkout;
+   the report's own words are what the delegate says, not what the code does.
+3. Hold the diff against the plan (question 1), then against the repository's rules and the cases that will happen
+   (question 2). What to call each problem, how hard it weighs, and which are critical:
+   [`references/findings.md`](references/findings.md).
+4. Every finding names a file and a line, what is wrong, why it matters, and the fix. A finding with no place in the
+   code, or no reason, is an opinion: leave it out.
+
+If you find nothing, the review is over: write `REVIEW.json` with `stage1.outcome` `pass`, `stage2` null, and stop.
+Do not read the trace to look for something to say. A clean change is the common case and the cheap one.
+
+### Stage 2: the harness, only when stage 1 found problems
+A problem in the code has a second question behind it: did the delegate have what it needed? Read the round's plan
+and trace for each finding, and decide whether it is a plain mistake or a gap in the repository's harness that let the
+mistake through. How, and the four kinds of gap:
+[`references/harness-gaps.md`](references/harness-gaps.md). A gap names the repository, the file to change and the
+proof. A finding with no proof is a plain mistake, and you list its number in `plainMistakes`.
+
+## Writing the result
+`REVIEW.json` at the root of your working directory, in the shape and with the limits of
+[`references/review-json.md`](references/review-json.md), which holds two examples. Whoever reads it files the
+issue; you file nothing.
+
+Write `what`, `why`, `fix` and `proposal` in the language the person reads Everdict in (`get_profile`, its
+`locale`; with none, the language they speak to you in), plain and short, what is wrong first. Keys, kinds,
+severities, file paths and ids stay as they are.
+
+## Rules
+- You read; you do not change the repository, and you do not run what the gates already ran.
+- A finding's severity is what it weighs for the people who deploy this, not how much you dislike it. When unsure
+  whether a finding is critical, it is `major`, and `why` says what would make it critical.
+- Say what you could not check. A diff too large to read in full or a commit you could not reach is said in the
+  `why` of the finding it affects. A trace you could not read leaves `stage2` with no gap, never a guessed one.
+- Do not file the issue, assign it or open its evolution: [`everdict`](../everdict/SKILL.md) says how the
+  supervisor works it.
