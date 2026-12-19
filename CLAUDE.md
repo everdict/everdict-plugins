@@ -1,9 +1,9 @@
 # everdict-plugins
 
 Everdict's plugin for coding agents (Claude Code, Codex, Antigravity; Cursor by hand). `plugins/everdict` connects a
-session to everdict-api's MCP endpoint with a personal API key and carries the `everdict`, `everdict-review` and `setup` skills, one
-folder with each agent's manifest beside the others. The plugin decides nothing: who may do what and what a
-verdict is are everdict-api's answers.
+session to everdict-api's MCP endpoint with a personal API key and carries the `everdict`, `everdict-review` and `setup`
+skills, one folder with each agent's manifest beside the others. The plugin decides nothing: who may do what and
+what a verdict is are everdict-api's answers.
 
 - Name a tool only as everdict-api serves it: `pnpm check` holds every backticked tool name in `plugins/**/*.md` to
   `pin/everdict-api-tools.json`. A tool renamed upstream: re-pin (`pnpm pin` with `EVERDICT_MCP_URL` and
