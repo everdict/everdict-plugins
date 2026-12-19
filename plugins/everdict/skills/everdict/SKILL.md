@@ -105,7 +105,7 @@ work on a product, `get_task_context` with its anchors reads what the workspace 
 [`references/issues.md`](references/issues.md), then take the first that fits: fix the finding in the change at hand,
 add it to the open issue on the same code, leave it as a line in the review, or file it. File it only when a person
 would notice it done and it can be finished and checked by itself. When you file it, give it its project and its
-assignee in the same call (step 1 of the evolution below). All that one review leaves for later is one issue,
+assignee in the same call, on the conditions of step 1 of the evolution below. All that one review leaves for later is one issue,
 never one each, and a spec's later slices stay in the spec until they start.
 
 ## Fix through an evolution, in order
@@ -117,13 +117,23 @@ known fix still goes through a delegated round, because its gates are what make 
 
 1. **Pick the issue.** Choose one the others are not holding (see "Others are working here too"), and claim it.
    - Before you create an issue, settle which project the work belongs to: search `list_projects` (planned and
-     in_progress) and read the candidates. When none fits, make one under the initiative it serves (`create_project`,
-     [`references/goals.md`](references/goals.md)) before the issue, never after. An issue made with no project, or
-     no assignee, is the mistake this step prevents: on 2026-12-19 a supervisor's issues had no project, assignee or
-     initiative.
+     in_progress) and read the candidates. When none fits:
+     - for an outcome the person asked for, make one under the initiative it serves (`create_project`,
+       [`references/goals.md`](references/goals.md)) before the issue, never after;
+     - for a finding or review issue nobody asked a goal for, propose the project and wait for agreement, or file the
+       issue with no project and say why;
+     - when no initiative fits either, ask the person: making an initiative is theirs
+       ([`references/goals.md`](references/goals.md)).
+
+     An issue made with no project, or no assignee, and no word said why, is the mistake this step prevents: on
+     2026-12-19 a supervisor's issues had no project, assignee or initiative.
    - A new issue is `create_issue` with its `brief`, the owner's words as `requestSource`, the `project` it moves and
-     the `assignee` (yourself, from `get_me`, unless the person names another), then `link_issue` to what it came
-     from. The `note` says how: "found while deploying X", "seeded from X's round 1", "merged in from X".
+     the `assignee`, then `link_issue` to what it came from. The `note` says how: "found while deploying X", "seeded
+     from X's round 1", "merged in from X".
+   - Assign yourself (your id from `get_me`) only an issue you take up now, as this step's claim. An issue filed for
+     later, review findings left for later among them, is assigned to the person who will work it, or left with no
+     assignee, and you say so in the call. Never default to your own id: it marks the issue as held by someone who
+     will not work it.
    - Name the project's line in the brief's `why`: the delegate is given the issue, never the project
      ([`references/goals.md`](references/goals.md)). Only work that is whole by itself has no project, and you say
      so when you file it.
@@ -163,7 +173,8 @@ known fix still goes through a delegated round, because its gates are what make 
    marked as blocking the deploy when any weighs `blocker` or `major`. Each finding names its kind (bug, edge case,
    quality, rule, gate miss) and its cause (spec, instruction, missing test, a rule missing or not loaded, skill,
    knowledge, gate). Fix such an issue through its own evolution, and when you take it up put it in the project of
-   the evolution's issue it came from (`update_issue` with a `reason`), so the fix counts toward the same goal. You review by hand only when the autopilot is off
+   the evolution's issue it came from (`update_issue` with a `reason`), so the fix counts toward the same goal.
+   You review by hand only when the autopilot is off
    or something holds it (a question, a failed gate past its retries); a round you give up is
    `prune_evolution_round`, which closes its work.
 7. **Look back.** Before the loop closes, ask what it taught: a cause the next person would miss, a gate that was
