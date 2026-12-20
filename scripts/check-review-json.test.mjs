@@ -3,9 +3,9 @@
 // getting them wrong that has happened or can.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 
 const skill = new URL("../plugins/everdict/skills/everdict-review/", import.meta.url);
@@ -236,4 +236,30 @@ test("the command line: exit 0 on a good file, 1 with the wrong fields printed, 
   assert.equal(inDir.status, 2, "no argument reads REVIEW.json in the current directory");
   write("REVIEW.json", examples[0]);
   assert.equal(spawnSync(process.execPath, [script], { cwd: dir, encoding: "utf8" }).status, 0);
+});
+
+test("run through a symlink to the script folder, a wrong file still exits 1 with the wrong fields printed, never a silent 0", () => {
+  const dir = mkdtempSync(join(tmpdir(), "review-json-link-"));
+  const link = join(dir, "skill-scripts");
+  symlinkSync(dirname(script), link, "dir");
+  const wrong = problems();
+  wrong.stage1.outcome = "findings";
+  const file = join(dir, "bad.json");
+  writeFileSync(file, JSON.stringify(wrong));
+
+  const viaFolder = spawnSync(process.execPath, [join(link, "check-review-json.mjs"), file], { encoding: "utf8" });
+  assert.equal(viaFolder.status, 1, `exit ${viaFolder.status}, stdout ${viaFolder.stdout}`);
+  assert.match(viaFolder.stderr, /stage1\.outcome/);
+
+  const fileLink = join(dir, "check.mjs");
+  symlinkSync(script, fileLink, "file");
+  const viaFile = spawnSync(process.execPath, [fileLink, file], { encoding: "utf8" });
+  assert.equal(viaFile.status, 1);
+  assert.match(viaFile.stderr, /stage1\.outcome/);
+
+  const good = join(dir, "good.json");
+  writeFileSync(good, JSON.stringify(examples[1]));
+  const ok = spawnSync(process.execPath, [join(link, "check-review-json.mjs"), good], { encoding: "utf8" });
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /ok/, "a pass says so: no output with exit 0 is the failure this test guards");
 });

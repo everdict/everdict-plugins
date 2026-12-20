@@ -3,7 +3,11 @@
 //   node check-review-json.mjs [path]      path defaults to REVIEW.json in the current directory
 // Exit 0: the file is readable as it is. Exit 1: it is not, and every wrong field is printed with what it should be.
 // Exit 2: the file could not be read or is not JSON. Warnings (a text longer than the reader keeps) never fail it.
-import { readFileSync } from "node:fs";
+// Where the rules come from (EVE-625): written from references/review-json.md and the EVE-606 issue text, NOT yet compared
+// line by line with everdict-api's review-file-read.ts and terms/review-file.ts (not readable from this repository).
+// Rules known to be stricter than the issue's list, to be confirmed against the api: unknown fields refused, stage2 absent
+// refused, empty strings refused, harnessGaps[].evidence needs one or more items.
+import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 export const OUTCOMES = ["pass", "problems"];
@@ -178,4 +182,14 @@ function main(argv) {
   return 0;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));
+// Node resolves import.meta.url to the real path but leaves process.argv[1] as typed, so a skill folder placed by symlink
+// would differ and the check would run nothing and exit 0. Compare real paths.
+const isEntry = () => {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return process.argv[1] === fileURLToPath(import.meta.url);
+  }
+};
+if (isEntry()) process.exitCode = main(process.argv.slice(2));
