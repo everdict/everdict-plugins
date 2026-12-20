@@ -19,7 +19,8 @@ is, so it is exactly this shape.
 
 ## The fields
 - `file` and `line`: the repository-relative path and the one-based line of the problem, as the landed code has it.
-  `line` is a number.
+  `line` is a number, or `null` when the problem is the whole file. A finding may also carry `repository`, the landed
+  repository it is in as the task names it; leave it out when the task names one repository only.
 - `criticalReason`: only with `severity` `critical`, and always there. The four reasons and what each needs:
   [`findings.md`](findings.md).
 - `what`, `why`, `fix`, `proposal`: strings, in the person's language, a few sentences each.

@@ -71,7 +71,7 @@ away, however good the findings. Write the values exactly, in lower case, and no
 - A finding's `severity`: `critical`, `major`, `minor`.
 - A finding's `criticalReason`: `security`, `data-loss`, `contract`, `wont-start`. It is there on every `critical`
   finding and on no other.
-- A finding's `line` is a whole number from 1, not a string.
+- A finding's `line` is a whole number from 1, not a string; `null` only when the problem is the whole file.
 - A harness gap's `kind`: `missing-rule`, `stale-skill`, `hard-to-find-doc`, `conflicting-rules`.
 - `stage2.plainMistakes` lists finding positions counted from 1, none past the number of findings.
 
@@ -84,7 +84,8 @@ node <this skill's folder>/scripts/check-review-json.mjs REVIEW.json
 
 It prints `REVIEW.json: ok` and exits 0 when Everdict can read the file. Otherwise it prints each wrong field and what
 it must be, and exits non-zero: fix the file and run it again. A line starting `warning:` (a text over 4000
-characters, more than 50 findings) does not fail it, and Everdict cuts what is over. Parsing the file as JSON is not
+characters, more than 50 findings, a field the shape does not name, a `critical` finding with no `criticalReason`) does not
+fail it: Everdict cuts what is over and ignores what it does not know, but fix the warning anyway. Parsing the file as JSON is not
 the check; this is.
 
 Write `what`, `why`, `fix` and `proposal` in the language the person reads Everdict in (`get_profile`, its

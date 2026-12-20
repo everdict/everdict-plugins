@@ -3,9 +3,9 @@
 // getting them wrong that has happened or can.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 
 const skill = new URL("../plugins/everdict/skills/everdict-review/", import.meta.url);
@@ -50,10 +50,26 @@ test("a missing outcome is refused", () => {
   refused(review, "stage1.outcome");
 });
 
-test("a field the shape does not name is refused ('number' on a finding, EVE-603's file)", () => {
+test("a field the shape does not name is warned about, not refused: the api ignores it ('number' on a finding, EVE-603's file)", () => {
   const review = problems();
   review.stage1.findings[0].number = 1;
-  refused(review, "stage1.findings[0].number");
+  review.stage2.extra = true;
+  const { errors, warnings } = checkReview(review);
+  assert.deepEqual(errors, []);
+  assert.equal(warnings.length, 2);
+  assert.ok(warnings.some((line) => line.includes("stage1.findings[0].number")));
+  assert.ok(warnings.some((line) => line.includes("stage2.extra")));
+});
+
+test("a finding's optional repository is text or null; anything else is refused", () => {
+  for (const repository of ["everdict-api", null]) {
+    const review = problems();
+    review.stage1.findings[0].repository = repository;
+    assert.deepEqual(checkReview(review), { errors: [], warnings: [] });
+  }
+  const review = problems();
+  review.stage1.findings[0].repository = 7;
+  refused(review, "stage1.findings[0].repository");
 });
 
 test("a typo in kind, severity, criticalReason or a gap kind is refused, naming the field", () => {
@@ -103,33 +119,46 @@ test("every listed value passes, so the lists and the doc agree", () => {
   }
 });
 
-test("a critical finding without criticalReason is refused", () => {
-  const review = problems();
-  delete review.stage1.findings[0].criticalReason;
-  refused(review, "stage1.findings[0].criticalReason", "required");
+test("a critical finding without criticalReason is readable (the api takes none) but warned about", () => {
+  for (const drop of [(finding) => delete finding.criticalReason, (finding) => { finding.criticalReason = null; }]) {
+    const review = problems();
+    drop(review.stage1.findings[0]);
+    const { errors, warnings } = checkReview(review);
+    assert.deepEqual(errors, []);
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], /stage1\.findings\[0\]\.criticalReason/);
+  }
 });
 
-test("criticalReason on a finding that is not critical is refused", () => {
+test("criticalReason on a finding that is not critical is refused; null there is readable", () => {
   const review = problems();
   review.stage1.findings[1].criticalReason = "security";
   refused(review, "stage1.findings[1].criticalReason", "only goes with");
+  review.stage1.findings[1].criticalReason = null;
+  assert.deepEqual(checkReview(review), { errors: [], warnings: [] });
 });
 
-test("line must be a positive whole number", () => {
-  for (const line of ["58", 0, -3, 1.5, null, undefined]) {
+test("line must be a positive whole number, or null for the whole file", () => {
+  const whole = problems();
+  whole.stage1.findings[0].line = null;
+  assert.deepEqual(errorsOf(whole), []);
+  for (const line of ["58", 0, -3, 1.5, undefined]) {
     const review = problems();
     review.stage1.findings[0].line = line;
     refused(review, "stage1.findings[0].line");
   }
 });
 
-test("an empty or missing file, what, why or fix is refused", () => {
+test("a missing or non-text file, what, why or fix is refused; an empty text is readable (the api takes any string)", () => {
   for (const field of ["file", "what", "why", "fix"]) {
     let review = problems();
-    review.stage1.findings[2][field] = "  ";
-    refused(review, `stage1.findings[2].${field}`);
+    review.stage1.findings[2][field] = "";
+    assert.deepEqual(errorsOf(review), [], field);
     review = problems();
     delete review.stage1.findings[2][field];
+    refused(review, `stage1.findings[2].${field}`);
+    review = problems();
+    review.stage1.findings[2][field] = 5;
     refused(review, `stage1.findings[2].${field}`);
   }
 });
@@ -140,12 +169,17 @@ test("pass with findings is refused", () => {
   refused(review, "stage1.findings", "pass");
 });
 
-test("pass with a stage2 is refused; stage2 missing is refused", () => {
+test("pass with a stage2 is refused; stage2 missing is readable, as null (the api reads both alike)", () => {
   let review = nothing();
   review.stage2 = { harnessGaps: [], plainMistakes: [] };
   refused(review, "stage2", "null");
   review = nothing();
   delete review.stage2;
+  assert.deepEqual(errorsOf(review), []);
+  review = problems();
+  delete review.stage2;
+  assert.deepEqual(errorsOf(review), []);
+  review.stage2 = "none";
   refused(review, "stage2");
 });
 
@@ -161,23 +195,52 @@ test("problems with stage2 null is readable (a trace that could not be read leav
   assert.deepEqual(errorsOf(review), []);
 });
 
-test("plainMistakes outside 1..findings is refused", () => {
-  for (const number of [0, 4, -1, 1.5, "2"]) {
+test("plainMistakes that is no whole number from 1 is refused; one past the findings is warned about (the api drops it)", () => {
+  for (const number of [0, -1, 1.5, "2", null]) {
     const review = problems();
     review.stage2.plainMistakes = [2, number];
     refused(review, "stage2.plainMistakes[1]");
   }
+  const review = problems();
+  review.stage2.plainMistakes = [2, 4];
+  const { errors, warnings } = checkReview(review);
+  assert.deepEqual(errors, []);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /stage2\.plainMistakes\[1\]/);
 });
 
-test("a harness gap needs evidence, repository, harnessFile and proposal", () => {
+test("a harness gap needs evidence, repository, harnessFile and proposal; evidence may be empty and may hold numbers", () => {
   for (const field of ["repository", "harnessFile", "proposal", "evidence"]) {
     const review = problems();
     delete review.stage2.harnessGaps[0][field];
     refused(review, `stage2.harnessGaps[0].${field}`);
   }
+  for (const evidence of [[], [2, "run-1"]]) {
+    const review = problems();
+    review.stage2.harnessGaps[0].evidence = evidence;
+    assert.deepEqual(checkReview(review), { errors: [], warnings: [] });
+  }
   const review = problems();
-  review.stage2.harnessGaps[0].evidence = [];
+  review.stage2.harnessGaps[0].evidence = [{ id: 1 }];
+  refused(review, "stage2.harnessGaps[0].evidence[0]");
+  review.stage2.harnessGaps[0].evidence = "run-1";
   refused(review, "stage2.harnessGaps[0].evidence");
+});
+
+test("more than 50 gaps or 20 evidence items warns and still passes", () => {
+  const gaps = problems();
+  gaps.stage2.harnessGaps = Array.from({ length: 51 }, () => clone(gaps.stage2.harnessGaps[0]));
+  let result = checkReview(gaps);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.warnings.length, 1);
+  assert.match(result.warnings[0], /stage2\.harnessGaps/);
+
+  const evidence = problems();
+  evidence.stage2.harnessGaps[0].evidence = Array.from({ length: 21 }, (_, at) => `run-${at}`);
+  result = checkReview(evidence);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.warnings.length, 1);
+  assert.match(result.warnings[0], /evidence/);
 });
 
 test("a text over 4000 characters, or more than 50 findings, warns and still passes", () => {
@@ -230,10 +293,41 @@ test("the command line: exit 0 on a good file, 1 with the wrong fields printed, 
   assert.match(bad.stderr, /stage1\.findings\[0\]\.line/);
 
   assert.equal(run(write("broken.json", "{ not json")).status, 2);
+  const huge = problems();
+  huge.stage1.findings[0].why = "x".repeat(2_000_001);
+  const tooBig = run(write("huge.json", huge));
+  assert.equal(tooBig.status, 1, "the api refuses a file over 2,000,000 characters");
+  assert.match(tooBig.stderr, /2000000/);
   assert.equal(run(join(dir, "absent.json")).status, 2);
 
   const inDir = spawnSync(process.execPath, [script], { cwd: dir, encoding: "utf8" });
   assert.equal(inDir.status, 2, "no argument reads REVIEW.json in the current directory");
   write("REVIEW.json", examples[0]);
   assert.equal(spawnSync(process.execPath, [script], { cwd: dir, encoding: "utf8" }).status, 0);
+});
+
+test("run through a symlink to the script folder, a wrong file still exits 1 with the wrong fields printed, never a silent 0", () => {
+  const dir = mkdtempSync(join(tmpdir(), "review-json-link-"));
+  const link = join(dir, "skill-scripts");
+  symlinkSync(dirname(script), link, "dir");
+  const wrong = problems();
+  wrong.stage1.outcome = "findings";
+  const file = join(dir, "bad.json");
+  writeFileSync(file, JSON.stringify(wrong));
+
+  const viaFolder = spawnSync(process.execPath, [join(link, "check-review-json.mjs"), file], { encoding: "utf8" });
+  assert.equal(viaFolder.status, 1, `exit ${viaFolder.status}, stdout ${viaFolder.stdout}`);
+  assert.match(viaFolder.stderr, /stage1\.outcome/);
+
+  const fileLink = join(dir, "check.mjs");
+  symlinkSync(script, fileLink, "file");
+  const viaFile = spawnSync(process.execPath, [fileLink, file], { encoding: "utf8" });
+  assert.equal(viaFile.status, 1);
+  assert.match(viaFile.stderr, /stage1\.outcome/);
+
+  const good = join(dir, "good.json");
+  writeFileSync(good, JSON.stringify(examples[1]));
+  const ok = spawnSync(process.execPath, [join(link, "check-review-json.mjs"), good], { encoding: "utf8" });
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /ok/, "a pass says so: no output with exit 0 is the failure this test guards");
 });
