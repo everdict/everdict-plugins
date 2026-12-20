@@ -8,7 +8,11 @@ what a verdict is are everdict-api's answers.
 - Name a tool only as everdict-api serves it: `pnpm check` holds every backticked tool name in `plugins/**/*.md` to
   `pin/everdict-api-tools.json`. A tool renamed upstream: re-pin (`pnpm pin` with `EVERDICT_MCP_URL` and
   `EVERDICT_API_KEY` set), then fix the markdown.
-- No hooks, no scripts in the plugin unless the owner asks: the old plugin's guards were the barrier to connecting.
+- No hooks, no scripts in the plugin unless the owner asks: the old plugin's guards were the barrier to connecting. The one
+  script is the `everdict-review` skill's `scripts/check-review-json.mjs` (EVE-606): it runs on the review's own file, never
+  on the user's checkout, needs Node alone, and its tests (`scripts/check-review-json.test.mjs`, `node --test`) run in
+  `pnpm check`. When everdict-api's `review-file-read.ts` or `terms/review-file.ts` changes a value or a rule, change the
+  script, `SKILL.md` and `references/review-json.md` together.
 - A change to what a plugin brings bumps its `version` in every manifest it carries (`pnpm check` holds them equal).
 - Skills are written for any agent: no Claude Code-only tool name, path or command without the others beside it.
 - The procedure for working through Everdict lives here alone (owner, 2026-12-16). Everdict's service repositories carry

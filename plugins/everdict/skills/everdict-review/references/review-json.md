@@ -34,7 +34,8 @@ is, so it is exactly this shape.
 ## Size
 The reader keeps at most 50 findings and 4000 characters of each text field, and cuts what is longer. Write the
 50 that weigh most, in order of harm, and keep each field to what matters. A file it cannot read as JSON fails the
-review, and the review is run again (twice at most): check the file parses before you finish.
+review, and the review is run again (twice at most): run `scripts/check-review-json.mjs` on the file before you finish
+([`SKILL.md`](../SKILL.md) says how). It checks the values, not only that the file parses, and both examples below pass it.
 
 ## Example 1: nothing found
 ```json

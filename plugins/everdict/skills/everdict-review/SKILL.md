@@ -62,6 +62,31 @@ proof. A finding with no proof is a plain mistake, and you list its number in `p
 [`references/review-json.md`](references/review-json.md), which holds two examples. Whoever reads it files the
 issue; you file nothing.
 
+Everdict reads the file as it is, and a word that is not one of these makes the whole review unreadable and thrown
+away, however good the findings. Write the values exactly, in lower case, and no field besides the ones the shape names
+(no `number`, no `id`):
+- `stage1.outcome`: `pass` (you found nothing; `findings` is `[]` and `stage2` is `null`) or `problems` (you found at
+  least one). It is never `findings`, `fail`, `ok` or any other word.
+- A finding's `kind`: `plan-missed`, `quality`, `structure`, `test`, `edge-case`, `shortcut`.
+- A finding's `severity`: `critical`, `major`, `minor`.
+- A finding's `criticalReason`: `security`, `data-loss`, `contract`, `wont-start`. It is there on every `critical`
+  finding and on no other.
+- A finding's `line` is a whole number from 1, not a string.
+- A harness gap's `kind`: `missing-rule`, `stale-skill`, `hard-to-find-doc`, `conflicting-rules`.
+- `stage2.plainMistakes` lists finding positions counted from 1, none past the number of findings.
+
+**Before you finish, run the check, and do not finish until it passes.** The script is
+`scripts/check-review-json.mjs`, in this skill's folder beside this `SKILL.md`; it needs Node and nothing else:
+
+```
+node <this skill's folder>/scripts/check-review-json.mjs REVIEW.json
+```
+
+It prints `REVIEW.json: ok` and exits 0 when Everdict can read the file. Otherwise it prints each wrong field and what
+it must be, and exits non-zero: fix the file and run it again. A line starting `warning:` (a text over 4000
+characters, more than 50 findings) does not fail it, and Everdict cuts what is over. Parsing the file as JSON is not
+the check; this is.
+
 Write `what`, `why`, `fix` and `proposal` in the language the person reads Everdict in (`get_profile`, its
 `locale`; with none, the language they speak to you in), plain and short, what is wrong first. Keys, kinds,
 severities, file paths and ids stay as they are.

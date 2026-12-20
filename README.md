@@ -28,4 +28,5 @@ pnpm check                                 # the check above, then `claude plugi
 
 This replaces the monolith's `plugin/` and `plugin-lite/` (everdict/everdict, last at 0.3.185): their REST door named
 operations the split everdict-api no longer serves, and their hooks refused edits in any checkout not linked to a
-workspace. The plugin now carries no hooks and no script; the server is the contract.
+workspace. The plugin carries no hooks; its one script is the `everdict-review` skill's check of `REVIEW.json` (the owner asked for it,
+EVE-606); the server is the contract.
