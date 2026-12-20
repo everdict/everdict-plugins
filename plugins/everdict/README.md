@@ -14,7 +14,8 @@ What it brings, to every agent:
   (`references/goals.md`), and how gates are written and rounds supervised (`references/gates.md`,
   `references/supervising-evolutions.md`)
 - the `everdict-review` skill: the one way Everdict reviews a resolved issue, in two stages (the code first, the
-  repository's harness only when the code has problems), what blocks a deploy, and the `REVIEW.json` it writes
+  repository's harness only when the code has problems), what blocks a deploy, and the `REVIEW.json` it writes, with `scripts/check-review-json.mjs`, the check the review runs on the file before it
+  finishes (Node only)
 - the `setup` skill: checks the connection and walks you through what is missing
 
 One folder serves each agent through its own manifest:
