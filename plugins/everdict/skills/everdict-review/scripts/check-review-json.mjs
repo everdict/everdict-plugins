@@ -1,12 +1,17 @@
 #!/usr/bin/env node
 // Checks a REVIEW.json against the shape everdict-api reads (references/review-json.md): node only, no dependencies.
 //   node check-review-json.mjs [path]      path defaults to REVIEW.json in the current directory
-// Exit 0: the file is readable as it is. Exit 1: it is not, and every wrong field is printed with what it should be.
-// Exit 2: the file could not be read or is not JSON. Warnings (a text longer than the reader keeps) never fail it.
-// Where the rules come from (EVE-625): written from references/review-json.md and the EVE-606 issue text, NOT yet compared
-// line by line with everdict-api's review-file-read.ts and terms/review-file.ts (not readable from this repository).
-// Rules known to be stricter than the issue's list, to be confirmed against the api: unknown fields refused, stage2 absent
-// refused, empty strings refused, harnessGaps[].evidence needs one or more items.
+// Exit 0: everdict-api reads the file as it is. Exit 1: it does not, and every wrong field is printed with what it should be.
+// Exit 2: the file could not be read or is not JSON. A line starting "warning:" never fails the check.
+// Where the rules come from (EVE-625): everdict-api at 7a7fcd4a9, apps/server/src/core/evolution/review-workload/
+//   decision/review-file-read.ts and terms/review-file.ts, followed rule by rule. An ERROR is a file the api calls
+//   unreadable (the whole review is thrown away). A WARNING is what the api accepts or cuts but this skill's docs ask you
+//   not to write: a text over 4000 characters, more than 50 findings or gaps, more than 20 evidence items, a plainMistakes
+//   number past the findings (the api drops these and marks the file cut); a field the shape does not name (ignored by the
+//   api); a critical finding with no criticalReason (the api reads null; the docs say it is always there).
+// What the api also accepts, so this check does too: an empty text, an omitted or null stage2, a null line (the whole
+//   file), a finding's optional "repository" (text or null), an evidence item that is a number, an empty evidence list.
+// A change to either api file changes this script, SKILL.md and references/review-json.md together.
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -16,9 +21,12 @@ export const SEVERITIES = ["critical", "major", "minor"];
 export const CRITICAL_REASONS = ["security", "data-loss", "contract", "wont-start"];
 export const GAP_KINDS = ["missing-rule", "stale-skill", "hard-to-find-doc", "conflicting-rules"];
 export const MAX_FINDINGS = 50;
+export const MAX_GAPS = 50;
+export const MAX_EVIDENCE = 20;
 export const MAX_TEXT = 4000;
+export const MAX_FILE_CHARS = 2_000_000;
 
-const FINDING_FIELDS = ["file", "line", "kind", "severity", "criticalReason", "what", "why", "fix"];
+const FINDING_FIELDS = ["repository", "file", "line", "kind", "severity", "criticalReason", "what", "why", "fix"];
 const GAP_FIELDS = ["repository", "harnessFile", "kind", "evidence", "proposal"];
 
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -30,9 +38,10 @@ export function checkReview(review) {
   const errors = [];
   const warnings = [];
 
-  const text = (value, path, { required = true } = {}) => {
-    if (typeof value !== "string" || (required && value.trim() === "")) {
-      errors.push(`${path}: must be a non-empty string, got ${show(value)}`);
+  // The api's textOf: any string, empty too; longer than MAX_TEXT it keeps the first MAX_TEXT characters.
+  const text = (value, path) => {
+    if (typeof value !== "string") {
+      errors.push(`${path}: must be a string, got ${show(value)}`);
       return;
     }
     if (value.length > MAX_TEXT) {
@@ -44,7 +53,7 @@ export function checkReview(review) {
   };
   const onlyFields = (object, allowed, path) => {
     for (const key of Object.keys(object)) {
-      if (!allowed.includes(key)) errors.push(`${path}.${key}: is not a field of the file; remove it (fields: ${allowed.join(", ")})`);
+      if (!allowed.includes(key)) warnings.push(`${path}.${key}: is not a field of the file; the reader ignores it, remove it (fields: ${allowed.join(", ")})`);
     }
   };
 
@@ -72,6 +81,7 @@ export function checkReview(review) {
   if (findings.length > MAX_FINDINGS) {
     warnings.push(`stage1.findings: has ${findings.length}; the reader keeps ${MAX_FINDINGS} and cuts the rest, so write the ${MAX_FINDINGS} that weigh most`);
   }
+  const kept = Math.min(findings.length, MAX_FINDINGS);
   if (outcome === "pass" && findings.length > 0) {
     errors.push(`stage1.findings: must be empty when stage1.outcome is "pass", has ${findings.length}; with findings the outcome is "problems"`);
   }
@@ -79,27 +89,28 @@ export function checkReview(review) {
     errors.push(`stage1.findings: must name at least one finding when stage1.outcome is "problems"; with none the outcome is "pass"`);
   }
 
-  findings.forEach((finding, index) => {
+  findings.slice(0, MAX_FINDINGS).forEach((finding, index) => {
     const path = `stage1.findings[${index}]`;
     if (!isObject(finding)) {
       errors.push(`${path}: must be an object, got ${show(finding)}`);
       return;
     }
     onlyFields(finding, FINDING_FIELDS, path);
+    if (finding.repository !== undefined && finding.repository !== null) text(finding.repository, `${path}.repository`);
     text(finding.file, `${path}.file`);
-    if (!Number.isInteger(finding.line) || finding.line < 1) {
-      errors.push(`${path}.line: must be a positive whole number (one-based), got ${show(finding.line)}`);
+    if (finding.line !== null && (!Number.isInteger(finding.line) || finding.line < 1)) {
+      errors.push(`${path}.line: must be a positive whole number (one-based), or null for the whole file, got ${show(finding.line)}`);
     }
     member(finding.kind, KINDS, `${path}.kind`);
     member(finding.severity, SEVERITIES, `${path}.severity`);
-    if (finding.severity === "critical") {
-      if (finding.criticalReason === undefined) {
-        errors.push(`${path}.criticalReason: is required when severity is "critical"; one of ${oneOf(CRITICAL_REASONS)}`);
-      } else {
-        member(finding.criticalReason, CRITICAL_REASONS, `${path}.criticalReason`);
+    const reason = finding.criticalReason;
+    if (reason !== undefined && reason !== null) {
+      member(reason, CRITICAL_REASONS, `${path}.criticalReason`);
+      if (SEVERITIES.includes(finding.severity) && finding.severity !== "critical") {
+        errors.push(`${path}.criticalReason: only goes with severity "critical", this is ${show(finding.severity)}; remove it`);
       }
-    } else if (finding.criticalReason !== undefined) {
-      errors.push(`${path}.criticalReason: only goes with severity "critical", this is ${show(finding.severity)}; remove it`);
+    } else if (finding.severity === "critical") {
+      warnings.push(`${path}.criticalReason: a critical finding names one of ${oneOf(CRITICAL_REASONS)}; the reader takes it as none`);
     }
     text(finding.what, `${path}.what`);
     text(finding.why, `${path}.why`);
@@ -107,9 +118,8 @@ export function checkReview(review) {
   });
 
   const stage2 = review.stage2;
-  if (stage2 === undefined) {
-    errors.push(`stage2: is missing; write null when there is no harness analysis (always when the outcome is "pass")`);
-  } else if (stage2 !== null) {
+  // The api reads an omitted stage2 as null.
+  if (stage2 !== undefined && stage2 !== null) {
     if (outcome === "pass") {
       errors.push(`stage2: must be null when stage1.outcome is "pass"`);
     }
@@ -120,7 +130,10 @@ export function checkReview(review) {
       if (!Array.isArray(stage2.harnessGaps)) {
         errors.push(`stage2.harnessGaps: must be an array (empty when there is no gap), got ${show(stage2.harnessGaps)}`);
       } else {
-        stage2.harnessGaps.forEach((gap, index) => {
+        if (stage2.harnessGaps.length > MAX_GAPS) {
+          warnings.push(`stage2.harnessGaps: has ${stage2.harnessGaps.length}; the reader keeps ${MAX_GAPS} and cuts the rest`);
+        }
+        stage2.harnessGaps.slice(0, MAX_GAPS).forEach((gap, index) => {
           const path = `stage2.harnessGaps[${index}]`;
           if (!isObject(gap)) {
             errors.push(`${path}: must be an object, got ${show(gap)}`);
@@ -130,10 +143,15 @@ export function checkReview(review) {
           text(gap.repository, `${path}.repository`);
           text(gap.harnessFile, `${path}.harnessFile`);
           member(gap.kind, GAP_KINDS, `${path}.kind`);
-          if (!Array.isArray(gap.evidence) || gap.evidence.length === 0) {
-            errors.push(`${path}.evidence: must be an array of at least one string (a run or trace id, a round question number), got ${show(gap.evidence)}`);
+          if (!Array.isArray(gap.evidence)) {
+            errors.push(`${path}.evidence: must be an array (a run or trace id, a round question number; empty when there is none), got ${show(gap.evidence)}`);
           } else {
-            gap.evidence.forEach((item, at) => text(item, `${path}.evidence[${at}]`));
+            if (gap.evidence.length > MAX_EVIDENCE) {
+              warnings.push(`${path}.evidence: has ${gap.evidence.length}; the reader keeps ${MAX_EVIDENCE} and cuts the rest`);
+            }
+            gap.evidence.slice(0, MAX_EVIDENCE).forEach((item, at) => {
+              if (typeof item !== "number") text(item, `${path}.evidence[${at}]`);
+            });
           }
           text(gap.proposal, `${path}.proposal`);
         });
@@ -142,10 +160,11 @@ export function checkReview(review) {
         errors.push(`stage2.plainMistakes: must be an array of finding numbers (empty when there are none), got ${show(stage2.plainMistakes)}`);
       } else {
         stage2.plainMistakes.forEach((number, index) => {
-          if (!Number.isInteger(number) || number < 1 || number > findings.length) {
-            errors.push(
-              `stage2.plainMistakes[${index}]: must be a finding's position counted from 1, between 1 and ${findings.length}, got ${show(number)}`,
-            );
+          const path = `stage2.plainMistakes[${index}]`;
+          if (!Number.isInteger(number) || number < 1) {
+            errors.push(`${path}: must be a finding's position counted from 1, got ${show(number)}`);
+          } else if (number > kept) {
+            warnings.push(`${path}: is ${number}, past the ${kept} findings; the reader drops it`);
           }
         });
       }
@@ -163,6 +182,10 @@ function main(argv) {
   } catch (error) {
     console.error(`${path}: cannot be read: ${error.message}`);
     return 2;
+  }
+  if (raw.length > MAX_FILE_CHARS) {
+    console.error(`${path}: is ${raw.length} characters; the reader refuses a file over ${MAX_FILE_CHARS}`);
+    return 1;
   }
   let review;
   try {
