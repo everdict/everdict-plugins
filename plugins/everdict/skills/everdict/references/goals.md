@@ -26,7 +26,8 @@ initiative   why: a direction a workspace or a team has chosen; may sit under an
   none open. An initiative moves to completed with a reason, so the reason says what was learned.
 - `list_projects` with an `initiative` answers the projects that name it, not those of the initiatives under it.
 - A project has no field for its subject. When it is about a product, a customer or a place, the description says so.
-- Nothing follows by itself: finished work closes its issue, and the goal stays as it was until someone looks.
+- The first issue to start moves the project to in_progress and its initiative to active; the last open one to close
+  tells the assignee once. Nothing else follows: the goal stays as it was until someone looks.
 
 ## Working toward a goal
 Whatever the work is, go round this loop, and write each turn of it into Everdict:
@@ -97,11 +98,10 @@ a list you send replaces the whole list, so send the ids already there with your
 
 **Placing an issue.** Search `list_projects` (planned and in_progress, `q` with a word of the outcome) and read the
 candidates before you say none fits: two goals for one outcome is the mistake to avoid. Set `project` (and
-`milestone`) when you file it, or `update_issue` with a `reason`, which a key must give. The `brief`'s `why` names the
-line: whoever is handed the issue, a round's delegate too, is not handed the goal.
-
-**Starting.** `set_project_status` to in_progress with the first issue that starts; its initiative to active
-(`set_initiative_status`).
+`milestone`) when you file it, or `update_issue` with a `reason`, which a key must give. Put the ids of the lines it
+moves in `doneWhen` (`create_issue`, `update_issue`); an unknown id is a 400, a stale answer means the line was
+reworded. Name the line in `why` too: a round's delegate is not handed the goal. Leave `doneWhen` empty only for work
+whole by itself, and say "no line" and why in `why`.
 
 **Work thought of and not started.** Keep it as steps (`open_plan` with the project or the initiative as `parent`,
 `add_plan_step`). File one when it is about to start and record it with `request_plan_step`; `drop_plan_step` with why
@@ -130,11 +130,12 @@ the one decision needed, from whom.
 Healthy is a claim: with nothing checked, post nothing. An initiative's health is judged against what it believes, not
 averaged from its projects: each can go well while the thing they were meant to change has not moved.
 
-**Work finished and no line moved.** Say it. Either the work or the line is wrong, and nothing a goal tells is worth
-more.
+**Told the work is finished.** Closed issues are no evidence: check each line as under "Reached" and propose the
+verdict to the person with its evidence; accepting it is theirs. If no line moved, say it: either the work or the line
+is wrong, and nothing a goal tells is worth more.
 
-**Gone quiet.** Nothing reminds anyone. When a goal you work on has had no update for over a week, post if something
-changed; if nothing did, tell the person it is standing still and ask whether to go on, pause or drop it.
+**Gone quiet.** Nothing reminds anyone to post. When a goal you work on has had no update for over a week, post if
+something changed; if nothing did, tell the person it is standing still and ask whether to go on, pause or drop it.
 
 **Reached.** Check each line yourself: the server checks that a line is answered and names evidence, not that the
 evidence supports it. Then bring the person the completion, ready to agree to: each line, its evidence (1 to 20
@@ -151,11 +152,10 @@ drop it: finishing a goal nobody wants any more is waste.
 | On your own, said in one line as you do it | Only when the person agrees |
 |---|---|
 | place an issue in a goal that fits, keep the plan's steps | complete or cancel a project or an initiative, `force`, delete |
-| say where a line stands, with what shows it |  |
+| say where a line stands, with what shows it | move anything back, or pause it |
 | fill what is missing in a goal | change the meaning of a line, a date, a lead or an owner team |
 | make a project for an outcome the person asked for, its lines marked in the description as proposed | make a project for an outcome nobody asked for |
 | link a project to an initiative it plainly serves | make an initiative, unless the person stated the direction |
-| move planned to in_progress or active when work starts | move anything back, or pause it |
 | post an update under the rule above | sort issues the session is not working, more than a few at once |
 | propose the next piece of work, with the line it moves | start work that spends, sends, buys, publishes or speaks for someone |
 

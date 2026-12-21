@@ -141,9 +141,9 @@ known fix still goes through a delegated round, because its gates are what make 
      later, review findings left for later among them, is assigned to the person who will work it, or left with no
      assignee, and you say so in the call. Never default to your own id: it marks the issue as held by someone who
      will not work it.
-   - Name the project's line in the brief's `why`: the delegate is given the issue, never the project
-     ([`references/goals.md`](references/goals.md)). Work that is whole by itself, or a finding filed while its
-     project waits for agreement, has no project, and you say why when you file it.
+   - Give the line the issue moves as `doneWhen` and name it in the brief's `why`: the delegate is given the issue,
+     never the project ([`references/goals.md`](references/goals.md)). Work whole by itself has no line, and a finding
+     filed while its project waits has no project; say why when you file it.
    - **A change across repositories is a parent issue and one child issue per repository** (owner, 2026-12-19). A loop
      works one repository, so each repository gets its own issue, made with `create_issue` and its `parent` set to the
      parent issue, and one that must land first is named in the later one's `blockedBy`. The parent is where the
