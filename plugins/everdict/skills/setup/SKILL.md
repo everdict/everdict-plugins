@@ -11,7 +11,8 @@ person to paste it into the chat.
 
 ## 1. Already connected?
 If a tool named `get_me` from the `everdict` MCP server is available (search for it if tools load on demand), call it.
-If it answers, report who the key acts as, the workspace, and the permissions in `actions`, then go to step 5 (is the copy current?), then step 6.
+If it answers, report who the key acts as, the workspace, and the permissions in `actions`, then go to step 5
+(is the copy current?), then step 6.
 
 ## 2. Mint a key
 The server needs two things, the same in every agent:

@@ -58,10 +58,10 @@ is fine, and several such requests in one direction are a goal nobody has writte
 | work that comes round again | a project for each round that ends, or a schedule; never a goal without an end | that round's result |
 
 An issue that changes no repository goes the same way by hand (a change to a repository is an evolution whatever its
-size; the only exceptions are the owner's word in that conversation and a stalled landing the owner allowed): claim it (`update_issue`, `set_issue_status` in_progress), do
-the work, put the result where others find it, and `resolve_issue` with a `note` that says what it rests on. Ask for
-review (in_review) when someone else must judge it. An agent may prepare what a person must do themselves; it never
-reports it as done.
+size; the only exceptions are the owner's word in that conversation and a stalled landing the owner allowed): claim it
+(`update_issue`, `set_issue_status` in_progress), do the work, put the result where others find it, and
+`resolve_issue` with a `note` that says what it rests on. Ask for review (in_review) when someone else must judge
+it. An agent may prepare what a person must do themselves; it never reports it as done.
 
 An issue is held by a person, even when an agent does the work through their key: say which agent in the comment's
 `via` line.
