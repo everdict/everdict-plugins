@@ -49,5 +49,9 @@ One folder serves each agent through its own manifest:
 3. Restart the agent and ask it to set up Everdict (`/everdict:setup` in Claude Code) to confirm who the session
    acts as.
 
+A copy read from a local checkout (`--plugin-dir`, `agy plugin install ./…`, copied `skills/`) does not renew itself:
+`git pull` in the checkout and restart the agent to bring it level, and in a session that has run for days read the
+`everdict` skill again before opening an evolution. The `setup` skill (step 5) says how to tell an old copy.
+
 The key acts only in the workspace it was minted in. Revoke it in the same settings page; the session then answers
 401 until you set a new one. Antigravity keeps what you type into its setup dialog itself; it marks no field secret.

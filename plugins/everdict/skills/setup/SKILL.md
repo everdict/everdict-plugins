@@ -11,7 +11,7 @@ person to paste it into the chat.
 
 ## 1. Already connected?
 If a tool named `get_me` from the `everdict` MCP server is available (search for it if tools load on demand), call it.
-If it answers, report who the key acts as, the workspace, and the permissions in `actions`, then go to step 5.
+If it answers, report who the key acts as, the workspace, and the permissions in `actions`, then go to step 5 (is the copy current?), then step 6.
 
 ## 2. Mint a key
 The server needs two things, the same in every agent:
@@ -103,7 +103,20 @@ Read the answer:
 If it still does not connect after a restart, read the agent's own MCP status (`/mcp` in Claude Code and Codex, the
 MCP panel in Antigravity and Cursor) and report the `everdict` server's error as it reads.
 
-## 5. Done
+## 5. Is this copy of the plugin current?
+A plugin read from a local checkout (`claude --plugin-dir`, `agy plugin install ./…`, skills copied into
+`~/.agents/skills/`) never renews itself: it stays at the commit it was taken from, and its skills can say less than
+the owner's rules say today. A copy installed from a marketplace or for a bot stays at its version too. Tell the
+person how to bring it level:
+- compare the `version` in the plugin's manifest (`plugins/everdict/.claude-plugin/plugin.json`, or the installed
+  copy's) with the one on `main` of `everdict/everdict-plugins`
+- a checkout: `git pull` in it, then restart the agent (copied skills: copy the `skills/` folders again)
+- a marketplace install: update it (`claude plugin update everdict@everdict` in Claude Code), or remove the plugin and
+  install it again, then restart the agent
+- a session that has run for days has the old skill in its context even after the plugin is renewed: it reads the
+  `everdict` skill again before it opens an evolution
+
+## 6. Done
 Say in two lines, in the person's language, what they can now ask: their latest evaluations, a comparison of two
 evaluations, the issues the team is working on. The `everdict` skill carries how, and how to keep the others in the
 workspace up to date while they work.

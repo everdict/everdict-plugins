@@ -20,6 +20,13 @@ everdict-api serves, with the commit it was built from, and `pnpm check` fails w
 it, when the manifests or the two marketplaces disagree, or when an MCP config reads a variable the setup skill does not
 explain. Re-pin against a deployment with `EVERDICT_MCP_URL=… EVERDICT_API_KEY=… pnpm pin`, then run `pnpm check`.
 
+## Keeping a copy current
+A plugin read from a local checkout (`claude --plugin-dir`, `agy plugin install ./…`, copied `skills/`) does not renew
+itself: it stays at the commit it was taken from, so its skills can lag behind the rules the owner has set since. Bring
+it level with `git pull` in the checkout and a restart of the agent (copied skills: copy the folders again); a
+marketplace install is updated or installed again (`claude plugin update everdict@everdict`). A session that has run
+for days reads the `everdict` skill again before it opens an evolution. The `setup` skill walks through it.
+
 ## Developing
 ```bash
 claude --plugin-dir plugins/everdict      # a session with the working copy

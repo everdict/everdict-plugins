@@ -13,6 +13,10 @@ what a verdict is are everdict-api's answers.
   on the user's checkout, needs Node alone, and its tests (`scripts/check-review-json.test.mjs`, `node --test`) run in
   `pnpm check`. When everdict-api's `review-file-read.ts` or `terms/review-file.ts` changes a value or a rule, change the
   script, `SKILL.md` and `references/review-json.md` together.
+- A change to a repository is made through an evolution, whatever its size (owner, 2026-12-21): the `everdict` skill
+  states the rule and its two exceptions, and `scripts/check.mjs` holds those sentences by pinning them
+  (`scripts/check.test.mjs`, `node --test`, shows the check fails when one is gone). Reword a pinned sentence in the
+  skill and in `PINNED` together.
 - A change to what a plugin brings bumps its `version` in every manifest it carries (`pnpm check` holds them equal).
 - Skills are written for any agent: no Claude Code-only tool name, path or command without the others beside it.
 - The procedure for working through Everdict lives here alone (owner, 2026-12-16). Everdict's service repositories carry
