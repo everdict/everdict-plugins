@@ -27,7 +27,8 @@ initiative   why: a direction a workspace or a team has chosen; may sit under an
 - `list_projects` with an `initiative` answers the projects that name it, not those of the initiatives under it.
 - A project has no field for its subject. When it is about a product, a customer or a place, the description says so.
 - The first issue to start moves the project to in_progress and its initiative to active; the last open one to close
-  tells the assignee once. Nothing else follows: the goal stays as it was until someone looks.
+  tells the project's lead (its creator when it has none), and again if an issue reopens and all close again. Nothing
+  else follows: the goal stays as it was until someone looks.
 
 ## Working toward a goal
 Whatever the work is, go round this loop, and write each turn of it into Everdict:
@@ -40,8 +41,8 @@ Whatever the work is, go round this loop, and write each turn of it into Everdic
 3. **Choose the next piece of work** by which line it moves and how much, not by what is easiest or oldest. When
    nothing in the list would move a line, the missing issue is the finding.
 4. **Do it** the way its kind of work is done (below).
-5. **Judge it against the line**, with evidence, and not by the work being finished. Record it with
-   `set_project_line_standing`.
+5. **Judge it against the line**, with evidence, and not by the work being finished. Record it as under "Where a
+   line stands".
 6. **Say what changed** and go round again, or stop and ask.
 
 When a person asks "what next?", answer from this loop: the goal, the line furthest from met, and the one piece of work
@@ -111,7 +112,8 @@ when it is no longer needed. Goals do not wait on one another by a field: the or
 - Send the `statement` you judged exactly as `get_project` answers it. A 409 says the line was reworded: read it again
   and judge what it says now.
 - **met** needs evidence that shows this line, not that work was done on it. With none, it is **not_yet** or
-  **unknown**.
+  **unknown**. Show the person the evidence and write **met** only after they agree; **not_yet** and **unknown** you
+  write yourself once you checked.
 - What held can stop holding: say **not_yet** with what changed. The same may be said again after a new check, which
   shows when it was last looked at.
 - It notifies nobody and completes nothing. When it changes what a reader would believe, post an update too.
@@ -130,8 +132,8 @@ the one decision needed, from whom.
 Healthy is a claim: with nothing checked, post nothing. An initiative's health is judged against what it believes, not
 averaged from its projects: each can go well while the thing they were meant to change has not moved.
 
-**Told the work is finished.** Closed issues are no evidence: check each line as under "Reached" and propose the
-verdict to the person with its evidence; accepting it is theirs. If no line moved, say it: either the work or the line
+**Told the work is finished.** Closed issues are no evidence: check each line as under "Reached" and show the person
+each verdict with its evidence; **met** is written once they agree. If no line moved, say it: either the work or the line
 is wrong, and nothing a goal tells is worth more.
 
 **Gone quiet.** Nothing reminds anyone to post. When a goal you work on has had no update for over a week, post if
@@ -151,8 +153,8 @@ drop it: finishing a goal nobody wants any more is waste.
 ## What you do yourself, and what you ask first
 | On your own, said in one line as you do it | Only when the person agrees |
 |---|---|
-| place an issue in a goal that fits, keep the plan's steps | complete or cancel a project or an initiative, `force`, delete |
-| say where a line stands, with what shows it | move anything back, or pause it |
+| place an issue in a goal that fits, keep the plan's steps | complete or cancel a project or an initiative, `force`, delete, move anything back, or pause it |
+| write a line **not_yet** or **unknown**, with what shows it | write a line **met**, with its evidence |
 | fill what is missing in a goal | change the meaning of a line, a date, a lead or an owner team |
 | make a project for an outcome the person asked for, its lines marked in the description as proposed | make a project for an outcome nobody asked for |
 | link a project to an initiative it plainly serves | make an initiative, unless the person stated the direction |

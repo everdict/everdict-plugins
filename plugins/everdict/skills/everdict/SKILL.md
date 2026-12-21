@@ -237,7 +237,8 @@ known fix still goes through a delegated round, because its gates are what make 
      evidence, by themselves. Read `get_issue` to confirm; call `resolve_issue` only for work that changes no
      repository, or for a landing the owner let you put in by hand (the exceptions at the top of this section).
    - Then look at the issue's project: which line did this move? Check it and say where it stands
-     (`set_project_line_standing`), post an update when it changes what a reader would believe, and bring the person the completion when every line is met.
+     (`set_project_line_standing`; **met** only after the person agrees, as `references/goals.md` says), post an update
+     when it changes what a reader would believe, and bring the person the completion when every line is met.
    - An evolution that is `abandon_evolution`ed, or an issue cancelled as merged (`cancel_issue`), still gets step 7,
      says where the work went, and `link_issue` points there.
    - Landing is not deploying. Deploy a repository only up to its deploy point (`GET /products/:id/deploy-point`):
