@@ -141,9 +141,9 @@ known fix still goes through a delegated round, because its gates are what make 
      later, review findings left for later among them, is assigned to the person who will work it, or left with no
      assignee, and you say so in the call. Never default to your own id: it marks the issue as held by someone who
      will not work it.
-   - Name the project's line in the brief's `why`: the delegate is given the issue, never the project
-     ([`references/goals.md`](references/goals.md)). Work that is whole by itself, or a finding filed while its
-     project waits for agreement, has no project, and you say why when you file it.
+   - Give the line the issue moves as `doneWhen` and name it in the brief's `why`: the delegate is given the issue,
+     never the project ([`references/goals.md`](references/goals.md)). Work whole by itself has no line, and a finding
+     filed while its project waits has no project; say why when you file it.
    - **A change across repositories is a parent issue and one child issue per repository** (owner, 2026-12-19). A loop
      works one repository, so each repository gets its own issue, made with `create_issue` and its `parent` set to the
      parent issue, and one that must land first is named in the later one's `blockedBy`. The parent is where the
@@ -237,7 +237,8 @@ known fix still goes through a delegated round, because its gates are what make 
      evidence, by themselves. Read `get_issue` to confirm; call `resolve_issue` only for work that changes no
      repository, or for a landing the owner let you put in by hand (the exceptions at the top of this section).
    - Then look at the issue's project: which line did this move? Check it and say where it stands
-     (`set_project_line_standing`), post an update when it changes what a reader would believe, and bring the person the completion when every line is met.
+     (`set_project_line_standing`; **met** only after the person agrees, as `references/goals.md` says), post an update
+     when it changes what a reader would believe, and bring the person the completion when every line is met.
    - An evolution that is `abandon_evolution`ed, or an issue cancelled as merged (`cancel_issue`), still gets step 7,
      says where the work went, and `link_issue` points there.
    - Landing is not deploying. Deploy a repository only up to its deploy point (`GET /products/:id/deploy-point`):
