@@ -1,6 +1,6 @@
 ---
 name: everdict
-description: Work with the person's Everdict workspace through the `everdict` MCP server — who they are there, their products and the agents (compositions) that run them, evaluations and their case runs, verdicts between two evaluations, datasets and judges, issues, evolution loops and knowledge. Use when the person mentions Everdict, an evaluation, eval, verdict, scorecard, regression, benchmark, dataset, judge, composition or product in Everdict, asks whether their agent got better or worse, or asks to run, compare or look into an evaluation, or to fix an issue through an evolution loop (cause, spec, delegated rounds, review, retrospective), or sets, plans or works toward a goal of any kind (an initiative, a project, a roadmap, work that is not software too), asks what to do next or how a goal is going, or when several people work the same workspace and the work should show there as it happens.
+description: Work with the person's Everdict workspace through the `everdict` MCP server — who they are there, their products and the agents (compositions) that run them, evaluations and their case runs, verdicts between two evaluations, datasets and judges, issues, evolution loops and knowledge. Use when the person mentions Everdict, an evaluation, eval, verdict, scorecard, regression, benchmark, dataset, judge, composition or product in Everdict, asks whether their agent got better or worse, or asks to run, compare or look into an evaluation, or to fix an issue through an evolution loop (cause, spec, delegated rounds, review, retrospective), or to fix an issue, a bug or any change to a repository that is a product in their Everdict workspace (the change goes through an evolution, however small), or sets, plans or works toward a goal of any kind (an initiative, a project, a roadmap, work that is not software too), asks what to do next or how a goal is going, or when several people work the same workspace and the work should show there as it happens.
 ---
 
 # Everdict
@@ -110,7 +110,13 @@ All that one review leaves for later is one issue, never one each, and a spec's 
 they start.
 
 ## Fix through an evolution, in order
-This is how a change to a repository is made. Other work goes as [`references/goals.md`](references/goals.md) says.
+**The exceptions come first (owner, 2026-12-21).** An issue that changes a repository is solved through an evolution,
+whatever its size: no person or supervising session puts the fix on main by hand. The only exceptions are the owner
+saying in that conversation to put it in by hand, and a stalled landing the owner allowed. Being small, knowing the fix
+and being in a hurry are not exceptions. Work that changes no repository (research, writing, work done outside) goes as
+[`references/goals.md`](references/goals.md) says.
+
+This is how a change to a repository is made.
 
 An evolution is worked in eight steps, each written into Everdict as it happens, so anyone reading the issue later
 sees why it was done, how, by which loop, and what was learned. Do not skip a step because the fix looks known: a
@@ -181,7 +187,7 @@ known fix still goes through a delegated round, because its gates are what make 
 6. **The review runs after the landing, as its own workload.** There is no review of a round: the work lands on main
    as soon as its ordinary gates are met, and the autopilot accepts, settles and adopts it. A finding never sends the
    delegate back (owner, 2026-12-19, EVO-117). Once an issue is resolved, a review workload reads it with the
-   `everdict-review` skill, one review for each resolved issue, whether a loop landed it or a person did by hand. It
+   `everdict-review` skill, one review for each resolved issue, whether a loop landed it or a person did by hand under the exceptions above. It
    asks two things only: was it done as the issue's plan said, and is it well made. It looks at the code first, and
    only when the code has a problem does it read the plan and the trace for the gap in the repository's harness that
    let the problem through. Whether the issue's cause and design were right is not its question, and neither is
@@ -217,8 +223,8 @@ known fix still goes through a delegated round, because its gates are what make 
 8. **Close.** `settle_evolution`, then the retrospective (step 7), then `adopt`, then `get_adoption` until it has
    landed.
    - Adopting moves the issue to in review, and landing with a retrospective recorded resolves it with the landing's
-     evidence, by themselves. Read `get_issue` to confirm; call `resolve_issue` only for work that landed outside a
-     loop.
+     evidence, by themselves. Read `get_issue` to confirm; call `resolve_issue` only for work that changes no
+     repository, or for a landing the owner let you put in by hand (the exceptions at the top of this section).
    - Then look at the issue's project: which line did this move? Check it and say where it stands
      (`set_project_line_standing`), post an update when it changes what a reader would believe, and bring the person the completion when every line is met.
    - An evolution that is `abandon_evolution`ed, or an issue cancelled as merged (`cancel_issue`), still gets step 7,
@@ -240,6 +246,14 @@ Read the page for what you are about to do:
 | open, work or land on a repository | its own `scripts/gates/README.md`, where it has one: its gates, its trust-critical paths, how it deploys |
 
 ## Rules
+- **A change to a repository is made through an evolution, whatever its size.** An issue that changes a repository is
+  solved through an evolution, whatever its size: no person or supervising session puts the fix on main by hand. The
+  only exceptions are the owner saying in that conversation to put it in by hand, and a stalled landing the owner
+  allowed. A delegate's commits in its own sandbox, and a deploy that changes no repository, are not covered by this
+  rule (owner, 2026-12-21). A defect already on main goes where
+  [`references/issues.md`](references/issues.md) says, never only into a comment or a report.
+- A session that has run for days reads this skill again before it opens an evolution: the copy it loaded may be old
+  (the `setup` skill says how to tell).
 - Reads run freely. A write — submitting or cancelling an evaluation, recording a verdict, registering a dataset or
   judge, filing or changing an issue — is said to the person in one line and done after they agree, unless they
   already asked for exactly that. Keeping the project of the work in hand true is the exception: the left column of the

@@ -104,6 +104,44 @@ for (const entry of marketplace?.plugins ?? []) {
   }
 }
 
+// The owner's rule that a change to a repository is made through an evolution (EVE-713) is held by these sentences:
+// a plugin whose skills lost one would send an agent back to fixing by hand. Whitespace is collapsed, since the
+// markdown wraps its lines. `min` is how many times the sentence stands in the file.
+const PINNED = [
+  {
+    file: "skills/everdict/SKILL.md",
+    sentences: [
+      { text: "An issue that changes a repository is solved through an evolution, whatever its size", min: 2 },
+      {
+        text: "The only exceptions are the owner saying in that conversation to put it in by hand, and a stalled landing the owner allowed.",
+        min: 2,
+      },
+      { text: "Being small, knowing the fix and being in a hurry are not exceptions.", min: 1 },
+      { text: "A session that has run for days reads this skill again before it opens an evolution", min: 1 },
+    ],
+  },
+  {
+    file: "skills/everdict/references/issues.md",
+    sentences: [{ text: "Do not leave a defect a person could meet only in a comment or a report", min: 1 }],
+  },
+  {
+    file: "skills/setup/SKILL.md",
+    sentences: [{ text: "never renews itself", min: 1 }],
+  },
+];
+for (const entry of marketplace?.plugins ?? []) {
+  if (entry.name !== "everdict") continue;
+  for (const { file, sentences } of PINNED) {
+    const path = join(root, entry.source, file);
+    const text = exists(path) ? readFileSync(path, "utf8").replace(/\s+/g, " ") : "";
+    for (const { text: sentence, min } of sentences) {
+      if (text.split(sentence).length - 1 < min) {
+        fail(path, `lacks the pinned sentence (${min}x): "${sentence}"`);
+      }
+    }
+  }
+}
+
 if (failures.length > 0) {
   console.error(failures.join("\n"));
   process.exit(1);

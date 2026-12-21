@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node scripts/check.mjs && node --test scripts/check-review-json.test.mjs && claude plugin validate .",
-    "test": "node --test scripts/check-review-json.test.mjs",
+    "check": "node scripts/check.mjs && node --test scripts/check-review-json.test.mjs scripts/check.test.mjs && claude plugin validate .",
+    "test": "node --test scripts/check-review-json.test.mjs scripts/check.test.mjs",
     "pin": "node scripts/pin.mjs"
   },
   "engines": {

@@ -15,8 +15,9 @@ Take the first of these that fits:
 2. **Add it to an open issue.** Search first: `list_issues` with `q`, and the open issues of the same repository and
    code path. When one covers the same code, the same feature or the same deploy, add the finding there with
    `update_issue` (its description) or `write_comment`.
-3. **Leave it out.** A defect nobody has seen happen, with a small effect and a way around it, is a line in the
-   review or the retrospective. Say there what would make it worth an issue.
+3. **Leave it out.** A defect nobody has seen happen, that no person using or running the product could meet, with a
+   small effect and a way around it, is a line in the review or the retrospective. Say there what would make it worth
+   an issue. A defect a person could meet is never left only there: see "A small defect already on main".
 4. **File one issue** when it passes the test below.
 
 ## The size of one issue
@@ -35,6 +36,16 @@ by layer, file or repository step.
   Put it in the project of the issue whose evolution was reviewed.
 - Findings about the same feature from several reviews go into the same issue. Look for it before filing.
 - An issue for later work names what it follows with `link_issue` (`follows`).
+
+## A small defect already on main
+A defect found on main that is too small for a loop of its own still gets fixed through an evolution, never by hand on
+main (the rule in the skill's "Rules"). It goes where a loop is already going:
+1. Add it to an open issue of the same repository (`update_issue` or `write_comment`). When that issue's evolution has
+   not started, the evolution fixes it with the rest.
+2. When no such issue is open, make one issue that gathers the small defects of that repository, and open an
+   evolution on it. The next small defect of the repository goes into it, or into a new one when it has started.
+
+Do not leave a defect a person could meet only in a comment or a report: it is lost the day the round ends.
 
 ## A plan in slices
 Do not file a spec's slices ahead of time. The spec lists them; file the next one when it is about to start. Slices
@@ -67,7 +78,8 @@ project needs beyond one spec is kept the same way, as the steps of its plan ([`
    which removes the issue and its history for good.
 
 ## Keeping the list true
-- Work that landed outside a loop is closed the same day with `resolve_issue`; a landing inside a loop closes its
+- Work that changes no repository (research, writing, work done outside), or that the owner had put in by hand (the
+  exceptions in the skill's "Rules"), is closed the same day with `resolve_issue`; a landing inside a loop closes its
   issue once the retrospective is recorded.
 - When a design changes, read the open issues written against the old one. Rewrite what is still needed and cancel
   the rest with the reason.
