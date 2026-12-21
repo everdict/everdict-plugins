@@ -201,8 +201,8 @@ known fix still goes through a delegated round, because its gates are what make 
    `everdict-review` skill, one review for each resolved issue, whether a loop landed it or a person did by hand
    under the exceptions above. It asks two things only: was it done as the issue's plan said, and is it well made.
    It looks at the code first, and only when the code has a problem does it read the plan and the trace for the gap
-   in the repository's harness that let the problem through. Whether the issue's cause and design were right is not its question, and neither is
-   main as a whole or how landings meet. Read what it left:
+   in the repository's harness that let the problem through. Whether the issue's cause and design were right is not
+   its question, and neither is main as a whole or how landings meet. Read what it left:
    - Its findings become one issue linked to the evolution's issue, a list ordered by harm. Each finding names its
      kind and severity, and a harness gap names the repository, the file to change and the proof
      ([`everdict-review`](../everdict-review/SKILL.md)). Read it with `get_issue`; `get_workload` and
