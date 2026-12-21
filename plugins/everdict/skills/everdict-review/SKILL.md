@@ -10,8 +10,9 @@ carry a review method of its own: its harness (its `CLAUDE.md`, its skills, its 
 review evaluates. The review runs after the issue is resolved, as its own workload, never inside a round, and
 nothing it finds sends the delegate back. Its findings become an issue, and only a critical one holds a deploy.
 
-One review is one resolved issue: one landed through an evolution, or one a person resolved by hand (work that changes no repository, or a change the owner had put in by hand). You are given the
-issue and the commits that resolved it. You write one file, `REVIEW.json`, and no code.
+One review is one resolved issue: one landed through an evolution, or one a person resolved by hand (work that
+changes no repository, or a change the owner had put in by hand). You are given the issue and the commits that
+resolved it. You write one file, `REVIEW.json`, and no code.
 
 ## What you ask
 Two questions, and no others:

@@ -187,10 +187,10 @@ known fix still goes through a delegated round, because its gates are what make 
 6. **The review runs after the landing, as its own workload.** There is no review of a round: the work lands on main
    as soon as its ordinary gates are met, and the autopilot accepts, settles and adopts it. A finding never sends the
    delegate back (owner, 2026-12-19, EVO-117). Once an issue is resolved, a review workload reads it with the
-   `everdict-review` skill, one review for each resolved issue, whether a loop landed it or a person did by hand under the exceptions above. It
-   asks two things only: was it done as the issue's plan said, and is it well made. It looks at the code first, and
-   only when the code has a problem does it read the plan and the trace for the gap in the repository's harness that
-   let the problem through. Whether the issue's cause and design were right is not its question, and neither is
+   `everdict-review` skill, one review for each resolved issue, whether a loop landed it or a person did by hand
+   under the exceptions above. It asks two things only: was it done as the issue's plan said, and is it well made.
+   It looks at the code first, and only when the code has a problem does it read the plan and the trace for the gap
+   in the repository's harness that let the problem through. Whether the issue's cause and design were right is not its question, and neither is
    main as a whole or how landings meet. Read what it left:
    - Its findings become one issue linked to the evolution's issue, a list ordered by harm. Each finding names its
      kind and severity, and a harness gap names the repository, the file to change and the proof

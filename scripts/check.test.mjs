@@ -65,6 +65,31 @@ test("the exceptions sentence removed fails the check", () => {
   assert.match(result.stderr, /Being small, knowing the fix/);
 });
 
+const EXCEPTION =
+  "The only exceptions are the owner saying in that conversation to put it in by hand, and a stalled landing the owner allowed.";
+
+test("the owner-exception sentence removed from one of its two places fails the check", () => {
+  // checkWithout replaces the first copy only, so the second stays and the check must still count two.
+  const result = checkWithout("skills/everdict/SKILL.md", EXCEPTION);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /lacks the pinned sentence \(2x\): "The only exceptions are the owner saying/);
+});
+
+test("the owner-exception sentence removed from both places fails the check", () => {
+  const dir = copyRepo();
+  try {
+    const path = join(dir, "plugins/everdict/skills/everdict/SKILL.md");
+    const text = readFileSync(path, "utf8").replace(/\s+/g, " ");
+    assert.equal(text.split(EXCEPTION).length - 1, 2, "the skill no longer holds the sentence twice");
+    writeFileSync(path, text.replaceAll(EXCEPTION, ""));
+    const result = runCheck(dir);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /lacks the pinned sentence \(2x\): "The only exceptions are the owner saying/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("the small-defect destination removed fails the check", () => {
   const result = checkWithout("skills/everdict/references/issues.md", "Do not leave a defect a person could meet only in a comment or a report");
   assert.notEqual(result.status, 0);
