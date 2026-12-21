@@ -135,6 +135,10 @@ number.
   only for a round that stands still; `read_evolution_cost` says what a loop spent, never when to stop it.
 - When a turn runs long, read what it is doing (`read_evolution_round_timeline`). Steer it with
   `guide_evolution_round`, or stop it with `interrupt_evolution_round`.
+- Guidance sent to a round that has already reported waits for the next turn to start, so accepting that round drops
+  it (EVE-720: a request for one more fix never reached the delegate). Before you accept a report, check whether
+  guidance is still waiting for the round; if it is, send the round back (reject in `review_evolution_round`) instead
+  of accepting.
 - The round pushes its work to its branch after each report by itself. Ask again by hand with
   `push_evolution_round` only when a push failed and its cause is gone.
 

@@ -159,14 +159,25 @@ known fix still goes through a delegated round, because its gates are what make 
 2. **Find the cause.** Read before you decide: `get_task_context` on the issue and the product, the evidence it cites
    (`read_run_timeline`, `get_evaluation_evidence`, `diff_evaluations`), and the code. Write the cause on the issue
    with `write_comment`: what is wrong, why, and the evidence by its id. A cause you could not confirm says so.
-3. **Write the spec.** `write_file` it under `docs/specs/<slug>.md`, with front matter naming `title`, `status`
-   (proposed) and the `issue`'s identifier, so `list_specs` finds it. It holds the cause, what changes, the failure
-   modes the gates will test, and what is out of scope. Ask the owner to accept it before the loop opens. A change too
-   small for a spec gives the reason when the loop opens, in place of the spec.
+3. **Write the spec.** `write_file` it under `docs/specs/<slug>.md`, with front matter naming `kind` (`spec`),
+   `title`, `status` (proposed) and the `issue`'s identifier, so `list_specs` finds it:
+
+   ```yaml
+   ---
+   kind: spec
+   title: <what the change does>
+   status: proposed
+   issue: <the issue's identifier>
+   ---
+   ```
+
+   The spec holds the cause, what changes, the failure modes the gates will test, and what is out of scope. Ask the
+   owner to accept it before the loop opens. A change too small for a spec gives the reason when the loop opens, in
+   place of the spec.
 4. **Open the loop.** `open_evolution` on the issue, with its `design`: the `cause` from step 2, and the `spec` by its
-   `path`, or `declined` with why it needs none. The server refuses a spec that is not under `docs/specs`, names
-   another issue, is not proposed or accepted, or is labelled above the issue; it keeps the spec as read and briefs
-   every delegate on it.
+   `path`, or `declined` with why it needs none. The server refuses a spec that is not under `docs/specs`, declares no `kind: spec`,
+   names another issue, is not proposed or accepted, or is labelled above the issue; it keeps the spec as read and
+   briefs every delegate on it.
    - Open with the repository's ordinary gates only (its `scripts/gates/profile.json`). Write no requirement gate:
      the owner turned them off (2026-12-19, EVO-117). The review after landing (step 6) is what reads whether the
      change meets the spec.
