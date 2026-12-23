@@ -37,6 +37,8 @@ Two questions, and no others:
 ## Two stages, in this order
 
 ### Stage 1: the code
+A review Everdict runs has no Everdict tools: the issue, its parent's contract, the design and the landed commits are
+in your task, and the repositories are checked out. The tools named below are for a session that has them.
 1. `get_issue` for the issue: its brief, its cause, its design, its comments, and its `parent` and `blockedBy` when it
    has them. Read the parent's contract before the diff when there is one.
 2. Find what resolved it: the evolution (`get_evolution`, its rounds with `list_evolution_rounds`), or for a hand
@@ -52,11 +54,14 @@ If you find nothing, the review is over: write `REVIEW.json` with `stage1.outcom
 Do not read the trace to look for something to say. A clean change is the common case and the cheap one.
 
 ### Stage 2: the harness, only when stage 1 found problems
-A problem in the code has a second question behind it: did the delegate have what it needed? Read the round's plan
-and trace for each finding, and decide whether it is a plain mistake or a gap in the repository's harness that let the
-mistake through. How, and the four kinds of gap:
-[`references/harness-gaps.md`](references/harness-gaps.md). A gap names the repository, the file to change and the
-proof. A finding with no proof is a plain mistake, and you list its number in `plainMistakes`.
+This is what the review is for (owner, 2026-12-23): the fix repairs this change, and a stronger harness keeps the
+problem from coming back. For each finding ask one question: **what change to the repository's harness would keep this
+from happening again?** The traces of the work are in `review-traces/` in your working directory; open
+`review-traces/index.md` now, not before, and read the runs behind each finding. The harness includes checks (a lint
+rule, a gate, a structure test), not only text. How to read them, when one mistake is enough to propose a change, and
+the five kinds of gap: [`references/harness-gaps.md`](references/harness-gaps.md). A gap names the repository, the file
+to change and the step of the trace that shows it. A finding that leads to no change is a plain mistake: list its
+number in `plainMistakes`, and when no finding led to one, say why in `noGapWhy`.
 
 ## Writing the result
 `REVIEW.json` at the root of your working directory, in the shape and with the limits of
@@ -73,8 +78,9 @@ away, however good the findings. Write the values exactly, in lower case, and no
 - A finding's `criticalReason`: `security`, `data-loss`, `contract`, `wont-start`. It is there on every `critical`
   finding and on no other.
 - A finding's `line` is a whole number from 1, not a string; `null` only when the problem is the whole file.
-- A harness gap's `kind`: `missing-rule`, `stale-skill`, `hard-to-find-doc`, `conflicting-rules`.
+- A harness gap's `kind`: `missing-rule`, `stale-skill`, `hard-to-find-doc`, `conflicting-rules`, `unchecked-rule`.
 - `stage2.plainMistakes` lists finding positions counted from 1, none past the number of findings.
+- `stage2.noGapWhy` is a text when `harnessGaps` is empty, and `null` or left out when it is not.
 
 **Before you finish, run the check, and do not finish until it passes.** The script is
 `scripts/check-review-json.mjs`, in this skill's folder beside this `SKILL.md`; it needs Node and nothing else:
@@ -85,11 +91,11 @@ node <this skill's folder>/scripts/check-review-json.mjs REVIEW.json
 
 It prints `REVIEW.json: ok` and exits 0 when Everdict can read the file. Otherwise it prints each wrong field and what
 it must be, and exits non-zero: fix the file and run it again. A line starting `warning:` (a text over 4000
-characters, more than 50 findings, a field the shape does not name, a `critical` finding with no `criticalReason`) does not
-fail it: Everdict cuts what is over and ignores what it does not know, but fix the warning anyway. Parsing the file as JSON is not
+characters, more than 50 findings, a field the shape does not name, a `critical` finding with no `criticalReason`, no gap
+and no `noGapWhy`) does not fail it: Everdict cuts what is over and ignores what it does not know, but fix the warning anyway. Parsing the file as JSON is not
 the check; this is.
 
-Write `what`, `why`, `fix` and `proposal` in the language the person reads Everdict in (`get_profile`, its
+Write `what`, `why`, `fix`, `proposal` and `noGapWhy` in the language the person reads Everdict in (`get_profile`, its
 `locale`; with none, the language they speak to you in), plain and short, what is wrong first. Keys, kinds,
 severities, file paths and ids stay as they are.
 
@@ -98,6 +104,7 @@ severities, file paths and ids stay as they are.
 - A finding's severity is what it weighs for the people who deploy this, not how much you dislike it. When unsure
   whether a finding is critical, it is `major`, and `why` says what would make it critical.
 - Say what you could not check. A diff too large to read in full or a commit you could not reach is said in the
-  `why` of the finding it affects. A trace you could not read leaves `stage2` with no gap, never a guessed one.
+  `why` of the finding it affects. A trace that is cut or missing is said in `noGapWhy` or in the `proposal` it
+  weakens: it is not proof that the harness had no gap, and never a reason to guess one.
 - Do not file the issue, assign it or open its evolution: [`everdict`](../everdict/SKILL.md) says how the
   supervisor works it.

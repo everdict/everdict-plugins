@@ -9,9 +9,10 @@ is, so it is exactly this shape.
               "findings": [{ "file", "line", "kind": "plan-missed"|"quality"|"structure"|"test"|"edge-case"|"shortcut",
                              "severity": "critical"|"major"|"minor", "criticalReason"?: "security"|"data-loss"|"contract"|"wont-start",
                              "what", "why", "fix" }] },
-  "stage2": null | { "harnessGaps": [{ "repository", "harnessFile", "kind": "missing-rule"|"stale-skill"|"hard-to-find-doc"|"conflicting-rules",
-                                        "evidence": [trace/run ids, round question numbers], "proposal" }],
-                     "plainMistakes": [finding numbers] } }
+  "stage2": null | { "harnessGaps": [{ "repository", "harnessFile", "kind": "missing-rule"|"stale-skill"|"hard-to-find-doc"|"conflicting-rules"|"unchecked-rule",
+                                        "evidence": ["<run id>#<step>", round question numbers], "proposal" }],
+                     "plainMistakes": [finding numbers],
+                     "noGapWhy"?: why harnessGaps is empty } }
 ```
 - `stage2` is there only when `stage1.outcome` is `problems`. On `pass` it is `null`.
 - Every name and every value of a kind or severity is exactly as written, in lower case. Any other word is an
@@ -23,10 +24,12 @@ is, so it is exactly this shape.
   repository it is in as the task names it; leave it out when the task names one repository only.
 - `criticalReason`: only with `severity` `critical`, and always there. The four reasons and what each needs:
   [`findings.md`](findings.md).
-- `what`, `why`, `fix`, `proposal`: strings, in the person's language, a few sentences each.
+- `what`, `why`, `fix`, `proposal`, `noGapWhy`: strings, in the person's language, a few sentences each.
 - `harnessGaps[].repository`: the repository whose harness changes; `harnessFile`: the file in it.
-- `evidence`: an array of strings, the run or trace ids and the round question numbers that show the gap
-  ([`harness-gaps.md`](harness-gaps.md)).
+- `evidence`: an array of strings, the steps of the traces (`<run id>#<step>`) and the round question numbers that show
+  the gap ([`harness-gaps.md`](harness-gaps.md)).
+- `noGapWhy`: there when `harnessGaps` is empty, and says why no change of the harness is proposed, a trace that was
+  cut or missing included. Leave it out when there is a gap.
 - `plainMistakes`: an array of numbers, each the position of a finding in `stage1.findings`, counted from 1. A finding
   that has a gap stays out of this list even if it is also a mistake ([`harness-gaps.md`](harness-gaps.md)). A
   `harnessGaps` entry names no finding, so a finding missing from this list may or may not have a gap.
@@ -90,7 +93,7 @@ A change that added a route, whose parent issue's contract says the refusal for 
         "repository": "everdict-items",
         "harnessFile": "CLAUDE.md",
         "kind": "missing-rule",
-        "evidence": ["run-2f9c01", "round question 2"],
+        "evidence": ["5b1f0c1e-7a52-4a55-9c0e-2f9c01d4e7aa#41", "round question 2"],
         "proposal": "Add: 'A route's refusals are the codes in the parent issue's contract; an unknown id is 404 with <thing>-unknown.' The delegate asked which status to use for a missing item, and its report chose 400 with no source."
       }
     ],

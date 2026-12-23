@@ -1,43 +1,66 @@
-# Stage 2: the gaps in a repository's harness
+# Stage 2: strengthening the repository's harness
 
-Only after stage 1 found problems. The harness is what a delegate works from: the repository's `CLAUDE.md` and the
-rules it loads, its skills, its `scripts/gates/README.md` and gate scripts, the docs they point to, and what Everdict
-tells the delegate (the issue, the cause, the spec, the round's brief). The review evaluates it: the code a delegate
-wrote shows what it lacked.
+Only after stage 1 found problems. The harness is what a delegate works from and is held to: the repository's
+`CLAUDE.md` and the rules it loads, its skills, the docs they point to, its `scripts/gates/README.md` and gate scripts,
+its lint rules, hooks and structure tests, and what Everdict tells the delegate (the issue, the cause, the spec, the
+round's brief). The goal is that the next delegate does not make the same mistake.
 
 ## Where the evidence is
-- The round's plan: the issue's brief and design, and the round's hypothesis and constraints
-  (`get_evolution_round`).
-- The round's trace: what the delegate read, ran, asked and reported (`get_evolution_round_work`,
-  `read_evolution_round_timeline`; `list_evolution_gate_runs` for what the gates saw). A question the delegate asked
-  is a round question; cite it by its number.
-- The harness file itself (`get_file`, or your checkout of the repository at the commit before the round).
+A review Everdict runs finds it in `review-traces/`, in its working directory:
+- `index.md`: every run of the work, in order, with the file it is in and whether it is whole, cut or missing. Start
+  here.
+- `runs-NN.md`: what each run was told, thought, said, called and was answered. Each step is numbered `[#n]`. Search
+  them (`grep -n`) for the file, the symbol or the rule a finding is about, then read around the step.
+- `history.json`: every evolution of the issue, an abandoned one too, with its rounds, gates and reasons.
+- `earlier-findings.md`: what earlier reviews found in the same repositories.
 
-## For each finding: a gap or a plain mistake?
-Ask what the delegate had in front of it when it made the mistake.
-1. Would a rule, a doc or a skill that exists, or one that could have, have prevented it? If the answer is no (the
-   rule was clear and was in context, and the delegate did the opposite), it is a **plain mistake**.
-2. If yes, find the trace that shows it: the delegate searching for the answer, asking, guessing or following a
-   wrong instruction. **No such trace is no gap.** A gap with no run id or question number behind it is a plain
-   mistake.
+The harness files themselves are in the checkout. A session with Everdict's tools reads the same with
+`list_evolution_rounds`, `read_evolution_round_timeline` and `list_evolution_gate_runs`.
 
-A plain mistake goes into `plainMistakes` by the finding's number. One finding may have a gap and be a mistake too;
-list the gap, and leave the number out of `plainMistakes`.
+## For each finding
+1. **Find where it was decided.** The step where the delegate wrote the wrong code, and the steps before it: which
+   rules, skills and docs it had read, what it searched for, what it thought, what a gate told it.
+2. **Read what the harness says about it.** Search the checkout for a rule, a doc, a skill or a check that covers it.
+   The trace does not list the rules an agent loads by itself: the root `CLAUDE.md` (or `AGENTS.md`) is always in
+   context, and a rule file with `paths` in its front matter is loaded only when a file tool (Read, Edit, Write)
+   handled a matching file. A file read or written through the shell loads no rule: when that is why the delegate
+   missed one, say so.
+3. **Name the change that would have stopped it**, with the table below. A delegate that did not hesitate counts too:
+   it did not know there was a choice to make, or it knew the rule and nothing caught it.
+4. **Decide whether to propose it.** Propose it when at least one holds:
+   - the trace shows the harness failing: the delegate searched and found nothing, guessed, asked, followed a wrong
+     instruction, or chose between two;
+   - the mistake repeats: more than one finding here, more than one round, or one of the same kind in
+     `earlier-findings.md`;
+   - the finding is `critical`, or `major` with harm to data, security or a contract.
 
-## The four kinds of gap
+   A minor slip seen once is a plain mistake. A rule for every slip makes a harness nobody reads.
+
+## The five kinds of gap
 | `kind` | What it is | What the trace shows |
 |---|---|---|
-| `missing-rule` | The harness is silent on a choice the change had to make. | The delegate searched for a convention and found none, asked a round question the repository should have answered, or picked an answer in its report with no source. The finding is what a rule would have settled. |
-| `stale-skill` | A skill or doc says something the code no longer does. | The delegate ran a command, named a path or a tool, or followed a step that fails or does not exist, or the doc and the code it describes disagree. Open both and quote the difference. |
-| `hard-to-find-doc` | The answer exists and the delegate did not reach it. | The delegate read many files, searched with the wrong words or never opened the file that holds the answer, and then guessed or asked. The file exists: name it, and name what would have led the delegate there. |
-| `conflicting-rules` | Two instructions say opposite things. | The delegate hesitated, asked or disputed, or chose one and broke the other. Name both, with their files. |
+| `missing-rule` | The harness is silent on a choice the change had to make. | The delegate searched for a convention and found none, asked, picked an answer with no source, or wrote it with no sign of knowing there was a choice. |
+| `stale-skill` | A skill or doc says something the code no longer does. | The delegate ran a command, named a path or a tool, or followed a step that fails or does not exist. Open both and quote the difference. |
+| `hard-to-find-doc` | The answer exists and the delegate did not reach it. | The delegate never opened the file that holds the answer, searched with other words, or read many files and guessed. Name the file, and what would have led the delegate there. |
+| `conflicting-rules` | Two instructions say opposite things. | The delegate hesitated, asked, disputed, or followed one and broke the other. Name both, with their files. |
+| `unchecked-rule` | The rule is clear and was in reach, and nothing fails when it is broken. | The delegate opened the rule, or it is in a file always loaded, and the code breaks it while every gate passed. Propose the check: a lint rule, a structure test, a hook or a gate step. |
 
 ## Writing the gap
 - `repository` is the one whose harness changes, `harnessFile` the file in it (a new file is the path it should
   have). A lesson true of every repository belongs in the Everdict plugin, so its `repository` is `everdict-plugins`
   and its file one of the plugin's skills; a lesson true of one repository belongs in that repository's own harness.
-- `evidence` lists the run or trace ids and round question numbers that show it. At least one.
+  The issue of a repository that did not land in this change is filed with the first landed repository's team, so begin
+  the `proposal` with the repository's name: whoever picks it up must see at once where the change goes.
+- `evidence` lists the steps that show it, each as `<run id>#<step>` with the run id and step number of
+  `runs-NN.md`, and a round question by its number. At least one. For a repeated mistake add the issues of
+  `earlier-findings.md` it repeats.
 - `proposal` is the change itself in a few lines: the rule's words, the line to correct, the link to add, which of the
-  two rules wins. A gap with no proposal is a complaint.
-- Do not propose a change to the gates to make this one defect pass; propose the rule that would have prevented the
-  defect.
+  two rules wins, what the check refuses. Begin with the mistake it prevents. A gap with no proposal is a complaint.
+- Write one gap for one change. Findings with one cause share it.
+- A check must refuse the kind of mistake, not this one line of code, and never loosens a gate that exists.
+
+## When there is no gap
+A finding that leads to no change goes into `plainMistakes` by its number. One that has a gap stays out of that list.
+When `harnessGaps` is empty, `noGapWhy` says why in a sentence or two: the harness said it and a check exists, or it was
+a small slip seen once. When the runs behind the findings are cut or missing in `index.md`, say so there: what you could
+not see is not proof that the harness was enough.

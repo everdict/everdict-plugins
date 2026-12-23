@@ -8,7 +8,8 @@
 //   unreadable (the whole review is thrown away). A WARNING is what the api accepts or cuts but this skill's docs ask you
 //   not to write: a text over 4000 characters, more than 50 findings or gaps, more than 20 evidence items, a plainMistakes
 //   number past the findings (the api drops these and marks the file cut); a field the shape does not name (ignored by the
-//   api); a critical finding with no criticalReason (the api reads null; the docs say it is always there).
+//   api); a critical finding with no criticalReason (the api reads null; the docs say it is always there); no gap and no
+//   noGapWhy (the api reads null; the docs ask for the reason).
 // What the api also accepts, so this check does too: an empty text, an omitted or null stage2, a null line (the whole
 //   file), a finding's optional "repository" (text or null), an evidence item that is a number, an empty evidence list.
 // A change to either api file changes this script, SKILL.md and references/review-json.md together.
@@ -19,7 +20,7 @@ export const OUTCOMES = ["pass", "problems"];
 export const KINDS = ["plan-missed", "quality", "structure", "test", "edge-case", "shortcut"];
 export const SEVERITIES = ["critical", "major", "minor"];
 export const CRITICAL_REASONS = ["security", "data-loss", "contract", "wont-start"];
-export const GAP_KINDS = ["missing-rule", "stale-skill", "hard-to-find-doc", "conflicting-rules"];
+export const GAP_KINDS = ["missing-rule", "stale-skill", "hard-to-find-doc", "conflicting-rules", "unchecked-rule"];
 export const MAX_FINDINGS = 50;
 export const MAX_GAPS = 50;
 export const MAX_EVIDENCE = 20;
@@ -126,7 +127,12 @@ export function checkReview(review) {
     if (!isObject(stage2)) {
       errors.push(`stage2: must be null or an object with "harnessGaps" and "plainMistakes", got ${show(stage2)}`);
     } else {
-      onlyFields(stage2, ["harnessGaps", "plainMistakes"], "stage2");
+      onlyFields(stage2, ["harnessGaps", "plainMistakes", "noGapWhy"], "stage2");
+      if (stage2.noGapWhy !== undefined && stage2.noGapWhy !== null) {
+        text(stage2.noGapWhy, "stage2.noGapWhy");
+      } else if (Array.isArray(stage2.harnessGaps) && stage2.harnessGaps.length === 0) {
+        warnings.push("stage2.noGapWhy: says why no change of the harness is proposed when harnessGaps is empty; the reader takes it as none given");
+      }
       if (!Array.isArray(stage2.harnessGaps)) {
         errors.push(`stage2.harnessGaps: must be an array (empty when there is no gap), got ${show(stage2.harnessGaps)}`);
       } else {

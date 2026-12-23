@@ -195,6 +195,19 @@ test("problems with stage2 null is readable (a trace that could not be read leav
   assert.deepEqual(errorsOf(review), []);
 });
 
+test("no gap with no noGapWhy is readable but warned about; noGapWhy says it, and must be a text", () => {
+  const review = problems();
+  review.stage2.harnessGaps = [];
+  const { errors, warnings } = checkReview(review);
+  assert.deepEqual(errors, []);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /stage2\.noGapWhy/);
+  review.stage2.noGapWhy = "The runs behind the findings are missing.";
+  assert.deepEqual(checkReview(review), { errors: [], warnings: [] });
+  review.stage2.noGapWhy = 3;
+  refused(review, "stage2.noGapWhy");
+});
+
 test("plainMistakes that is no whole number from 1 is refused; one past the findings is warned about (the api drops it)", () => {
   for (const number of [0, -1, 1.5, "2", null]) {
     const review = problems();
