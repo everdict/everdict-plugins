@@ -46,14 +46,22 @@ The harness files themselves are in the checkout. A session with Everdict's tool
 | `unchecked-rule` | The rule is clear and was in reach, and nothing fails when it is broken. | The delegate opened the rule, or it is in a file always loaded, and the code breaks it while every gate passed. Propose the check: a lint rule, a structure test, a hook or a gate step. |
 
 ## Writing the gap
+- `title` is the mistake the gap prevents, in one sentence within 60 characters, with no full stop, backtick or file
+  path. Someone who reads only this line knows what goes wrong. Good: "A refusal code is chosen without reading the
+  contract". Bad: "Add a rule to `CLAUDE.md`.", which says where the change goes and not what it stops.
+- `prevents` lists the numbers, counted from 1, of the findings this gap would have prevented. None of them is in
+  `plainMistakes`.
+- `repeats` lists the identifiers of the earlier issues where the same mistake happened (`EVE-876`), only those you
+  confirmed in `earlier-findings.md`, and `[]` when there is none. Whenever `proposal` says the mistake repeats, write
+  `repeats` with it.
 - `repository` is the one whose harness changes, `harnessFile` the file in it (a new file is the path it should
   have). A lesson true of every repository belongs in the Everdict plugin, so its `repository` is `everdict-plugins`
   and its file one of the plugin's skills; a lesson true of one repository belongs in that repository's own harness.
   The issue of a repository that did not land in this change is filed with the first landed repository's team, so begin
   the `proposal` with the repository's name: whoever picks it up must see at once where the change goes.
 - `evidence` lists the steps that show it, each as `<run id>#<step>` with the run id and step number of
-  `runs-NN.md`, and a round question by its number. At least one. For a repeated mistake add the issues of
-  `earlier-findings.md` it repeats.
+  `runs-NN.md`, and a round question by its number. At least one. The earlier issues a mistake repeats go in
+  `repeats`.
 - `proposal` is the change itself in a few lines: the rule's words, the line to correct, the link to add, which of the
   two rules wins, what the check refuses. Begin with the mistake it prevents. A gap with no proposal is a complaint.
 - Write one gap for one change. Findings with one cause share it.
