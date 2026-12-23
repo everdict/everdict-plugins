@@ -101,3 +101,15 @@ test("the stale-copy warning removed from the setup skill fails the check", () =
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /never renews itself/);
 });
+
+for (const sentence of [
+  "Load it every time, just before the issue is created, even when the `everdict` skill is already loaded.",
+  "The same holds for an issue a script files and for a direct `POST /issues`.",
+  "An issue left with no project or no assignee says why in the brief's `why`.",
+]) {
+  test(`the file-issue sentence removed fails the check: ${sentence}`, () => {
+    const result = checkWithout("skills/file-issue/SKILL.md", sentence);
+    assert.notEqual(result.status, 0);
+    assert.ok(result.stderr.includes(`lacks the pinned sentence (1x): "${sentence}"`), result.stderr);
+  });
+}

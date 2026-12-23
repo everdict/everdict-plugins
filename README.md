@@ -2,7 +2,7 @@
 
 Everdict's plugin for coding agents. One plugin today, [`everdict`](plugins/everdict/README.md): it connects a Claude
 Code, Codex, Antigravity or Cursor session to an Everdict workspace over everdict-api's MCP endpoint with a personal
-API key, and teaches the session how to evaluate an agent, compare two evaluations, file what it found, fix it through
+API key, and teaches the session, through the `everdict`, `file-issue`, `everdict-review` and `setup` skills, how to evaluate an agent, compare two evaluations, file what it found, fix it through
 an evolution loop, and keep the workspace current while several people work in it at once.
 
 ```bash
