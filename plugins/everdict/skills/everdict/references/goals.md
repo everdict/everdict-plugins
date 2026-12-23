@@ -97,12 +97,12 @@ nothing. A list that is only a filter is a saved view (`create_view`).
 initiative it plainly serves, issues about the same outcome left outside. Read it first and send `expectedRevision`;
 a list you send replaces the whole list, so send the ids already there with yours.
 
-**Placing an issue.** Search `list_projects` (planned and in_progress, `q` with a word of the outcome) and read the
-candidates before you say none fits: two goals for one outcome is the mistake to avoid. Set `project` (and
-`milestone`) when you file it, or `update_issue` with a `reason`, which a key must give. Put the ids of the lines it
-moves in `doneWhen` (`create_issue`, `update_issue`); an unknown id is a 400, a stale answer means the line was
-reworded. Name the line in `why` too: a round's delegate is not handed the goal. Leave `doneWhen` empty only for work
-whole by itself, and say "no line" and why in `why`.
+**Placing an issue.** A new issue gets its project as the [`file-issue`](../../file-issue/SKILL.md) skill says. One
+already filed is placed with `update_issue` with a `reason`, which a key must give, after searching `list_projects`
+(planned and in_progress) and reading the candidates. Put the ids of the lines it moves in `doneWhen`
+(`create_issue`, `update_issue`); an unknown id is a 400, a stale answer means the line was reworded. Name the line in
+`why` too: a round's delegate is not handed the goal. Leave `doneWhen` empty only for work whole by itself, and say
+"no line" and why in `why`.
 
 **Work thought of and not started.** Keep it as steps (`open_plan` with the project or the initiative as `parent`,
 `add_plan_step`). File one when it is about to start and record it with `request_plan_step`; `drop_plan_step` with why

@@ -101,13 +101,10 @@ ungraded. Same confirmation as an evaluation.
 holds, the `revision`, the case `run` and the `verdict` it rests on, so the issue cites its evidence. Before starting
 work on a product, `get_task_context` with its anchors reads what the workspace already knows.
 
-**File an issue, sparingly.** Each issue costs a whole loop. Before any `create_issue` or `file_product_issue`, read
-[`references/issues.md`](references/issues.md), then take the first that fits: fix the finding in the change at hand,
-add it to the open issue on the same code, leave it as a line in the review, or file it. File it only when a person
-would notice it done and it can be finished and checked by itself. When you file it, give it its project and its
-assignee in the same call, on the conditions of step 1 of the evolution below.
-All that one review leaves for later is one issue, never one each, and a spec's later slices stay in the spec until
-they start.
+**File an issue, sparingly.** Each issue costs a whole loop. Just before every issue you create, load the
+[`file-issue`](../file-issue/SKILL.md) skill: it says whether to file at all and how to settle the project and the
+assignee. All that one review leaves for later is one issue, never one each, and a spec's later slices stay in the spec
+until they start.
 
 ## Fix through an evolution, in order
 **The exceptions come first (owner, 2026-12-21).** An issue that changes a repository is solved through an evolution,
@@ -123,27 +120,8 @@ sees why it was done, how, by which loop, and what was learned. Do not skip a st
 known fix still goes through a delegated round, because its gates are what make it trustworthy.
 
 1. **Pick the issue.** Choose one the others are not holding (see "Others are working here too"), and claim it.
-   - Before you create an issue, settle which project the work belongs to: search `list_projects` (planned and
-     in_progress) and read the candidates. When none fits:
-     - for an outcome the person asked for, make one under the initiative it serves (`create_project`,
-       [`references/goals.md`](references/goals.md)) before the issue, never after;
-     - for a finding or review issue nobody asked a goal for, propose the project and wait for agreement, or file the
-       issue with no project and say why;
-     - when no initiative fits either, ask the person: making an initiative is theirs unless they stated the
-       direction ([`references/goals.md`](references/goals.md)).
-
-     An issue made with no project, or no assignee, and no word said why, is the mistake this step prevents: on
-     2026-12-19 a supervisor's issues had no project, assignee or initiative.
-   - A new issue is `create_issue` with its `brief`, the owner's words as `requestSource`, the `project` it moves and
-     the `assignee`, then `link_issue` to what it came from. The `note` says how: "found while deploying X", "seeded
-     from X's round 1", "merged in from X".
-   - Assign yourself (your id from `get_me`) only an issue you take up now, as this step's claim. An issue filed for
-     later, review findings left for later among them, is assigned to the person who will work it, or left with no
-     assignee, and you say so in the call. Never default to your own id: it marks the issue as held by someone who
-     will not work it.
-   - Give the line the issue moves as `doneWhen` and name it in the brief's `why`: the delegate is given the issue,
-     never the project ([`references/goals.md`](references/goals.md)). Work whole by itself has no line, and a finding
-     filed while its project waits has no project; say why when you file it.
+   - An issue you have to create first, at this step or any other, is created as the
+     [`file-issue`](../file-issue/SKILL.md) skill says: its project, its assignee and the line it moves.
    - **A change across repositories is a parent issue and one child issue per repository** (owner, 2026-12-19). A loop
      works one repository, so each repository gets its own issue, made with `create_issue` and its `parent` set to the
      parent issue, and one that must land first is named in the later one's `blockedBy`. The parent is where the
@@ -250,6 +228,7 @@ Read the page for what you are about to do:
 | Before you | Read |
 |---|---|
 | plan, choose or start work of any kind, or report on it | [`references/goals.md`](references/goals.md): the goal it serves, the loop toward it, writing its lines, updates, completion |
+| create an issue | the [`file-issue`](../file-issue/SKILL.md) skill, loaded just before every one: its project, assignee and line |
 | file, size or merge an issue | [`references/issues.md`](references/issues.md): what is worth an issue, and how large one is |
 | supervise a loop | [`references/supervising-evolutions.md`](references/supervising-evolutions.md): opening, the brief, watching, standstills, review, landing; each rule comes from a loop that went wrong |
 | review a resolved issue, or read a review's findings | the `everdict-review` skill: the two questions, what it leaves unread, finding kinds and severity, what blocks a deploy, harness gaps, the parent's contract, the `REVIEW.json` it writes |

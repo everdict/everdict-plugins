@@ -1,9 +1,9 @@
 # everdict-plugins
 
 Everdict's plugin for coding agents (Claude Code, Codex, Antigravity; Cursor by hand). `plugins/everdict` connects a
-session to everdict-api's MCP endpoint with a personal API key and carries the `everdict`, `everdict-review` and `setup`
-skills, one folder with each agent's manifest beside the others. The plugin decides nothing: who may do what and
-what a verdict is are everdict-api's answers.
+session to everdict-api's MCP endpoint with a personal API key and carries the `everdict`, `file-issue`,
+`everdict-review` and `setup` skills, one folder with each agent's manifest beside the others. The plugin decides
+nothing: who may do what and what a verdict is are everdict-api's answers.
 
 - Name a tool only as everdict-api serves it: `pnpm check` holds every backticked tool name in `plugins/**/*.md` to
   `pin/everdict-api-tools.json`. A tool renamed upstream: re-pin (`pnpm pin` with `EVERDICT_MCP_URL` and
@@ -17,6 +17,8 @@ what a verdict is are everdict-api's answers.
   states the rule and its two exceptions, and `scripts/check.mjs` holds those sentences by pinning them
   (`scripts/check.test.mjs`, `node --test`, shows the check fails when one is gone). Reword a pinned sentence in the
   skill and in `PINNED` together.
+- The project and assignee of a new issue are settled in the `file-issue` skill alone (EVE-1059); other skills point to
+  it, and `scripts/check.mjs` pins its core sentences the same way.
 - A change to what a plugin brings bumps its `version` in every manifest it carries (`pnpm check` holds them equal).
 - Skills are written for any agent: no Claude Code-only tool name, path or command without the others beside it.
 - The procedure for working through Everdict lives here alone (owner, 2026-12-16). Everdict's service repositories carry

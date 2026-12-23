@@ -33,7 +33,6 @@ by layer, file or repository step.
 
 ## Findings a review leaves
 - All the findings one review leaves for later are one issue, a list ordered by harm, never one issue per finding.
-  Put it in the project of the issue whose evolution was reviewed.
 - Findings about the same feature from several reviews go into the same issue. Look for it before filing.
 - An issue for later work names what it follows with `link_issue` (`follows`).
 
@@ -57,14 +56,8 @@ project needs beyond one spec is kept the same way, as the steps of its plan ([`
 - The `brief`'s `why` carries evidence: what happened, when, how often. Say so when it was only read in the code.
 - The priority follows the harm seen. A defect that has not happened is `low`, unless it loses data, crosses a
   security boundary or blocks a landing.
-- The `project` is the one whose line it moves; `doneWhen` and the `why` name the line. Set them, and the `assignee`,
-  in the `create_issue` call itself, after you searched `list_projects`. When no project fits, make one under the
-  initiative it serves first ([`goals.md`](goals.md)) only for an outcome the person asked for. For a finding or review issue
-  nobody asked a goal for, propose the project and wait for agreement, or file it with no project and say why. When
-  no initiative fits either, ask the person: making an initiative is theirs unless they stated the direction
-  ([`goals.md`](goals.md)). An issue with no project or no line says why.
-- The `assignee` is the person who will work it. Assign yourself only an issue you take up now; one filed for later
-  goes to whoever will work it, or has none, and you say so in the call. Never default to your own id from `get_me`.
+- The project, the assignee and the line it moves are settled as the [`file-issue`](../../file-issue/SKILL.md) skill
+  says, just before the issue is created.
 - The description lists the parts in order and ends with the conditions that mean it is done.
 
 ## Merging small issues

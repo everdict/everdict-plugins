@@ -31,8 +31,9 @@ A claim is what keeps two sessions off the same issue.
   itself.
 - A 409 means someone moved the issue after you read it. Read it again and decide with the person; never resend the
   same update over theirs.
-- Work that has no issue yet gets one first (`create_issue`, or `file_product_issue` for a failure in a product), so
-  there is something to claim and something the others can find.
+- Work that has no issue yet gets one first (`create_issue`, or `file_product_issue` for a failure in a product, after
+  loading the [`file-issue`](../../file-issue/SKILL.md) skill), so there is something to claim and something the others
+  can find.
 - `set_watch` on the issue, so that what the others write about it reaches the person.
 
 ## 3. Write as you go

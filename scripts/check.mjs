@@ -124,6 +124,15 @@ const PINNED = [
     file: "skills/everdict/references/issues.md",
     sentences: [{ text: "Do not leave a defect a person could meet only in a comment or a report", min: 1 }],
   },
+  // EVE-1059: the file-issue skill is loaded before every issue, by whatever door, and a blank says why.
+  {
+    file: "skills/file-issue/SKILL.md",
+    sentences: [
+      { text: "Load it every time, just before the issue is created, even when the `everdict` skill is already loaded.", min: 1 },
+      { text: "The same holds for an issue a script files and for a direct `POST /issues`.", min: 1 },
+      { text: "An issue left with no project or no assignee says why in the brief's `why`.", min: 1 },
+    ],
+  },
   {
     file: "skills/setup/SKILL.md",
     sentences: [{ text: "never renews itself", min: 1 }],
