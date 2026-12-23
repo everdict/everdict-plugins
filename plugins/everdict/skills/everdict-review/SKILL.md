@@ -47,7 +47,7 @@ in your task, and the repositories are checked out. The tools named below are fo
 3. Hold the diff against the plan (question 1), then against the repository's rules and the cases that will happen
    (question 2). What to call each problem, how hard it weighs, and which are critical:
    [`references/findings.md`](references/findings.md).
-4. Every finding names a file and a line, what is wrong, why it matters, and the fix. A finding with no place in the
+4. Every finding has a title (below) and names a file and a line, what is wrong, why it matters, and the fix. A finding with no place in the
    code, or no reason, is an opinion: leave it out.
 
 If you find nothing, the review is over: write `REVIEW.json` with `stage1.outcome` `pass`, `stage2` null, and stop.
@@ -61,7 +61,8 @@ from happening again?** The traces of the work are in `review-traces/` in your w
 rule, a gate, a structure test), not only text. How to read them, when one mistake is enough to propose a change, and
 the five kinds of gap: [`references/harness-gaps.md`](references/harness-gaps.md). A gap names the repository, the file
 to change and the step of the trace that shows it. A finding that leads to no change is a plain mistake: list its
-number in `plainMistakes`, and when no finding led to one, say why in `noGapWhy`.
+number in `plainMistakes`, and when no finding led to one, say why in `noGapWhy`. With problems found, `stage2` is
+always written, never `null`.
 
 ## Writing the result
 `REVIEW.json` at the root of your working directory, in the shape and with the limits of
@@ -82,6 +83,15 @@ away, however good the findings. Write the values exactly, in lower case, and no
 - `stage2.plainMistakes` lists finding positions counted from 1, none past the number of findings.
 - `stage2.noGapWhy` is a text when `harnessGaps` is empty, and `null` or left out when it is not.
 
+**Titles.** Every finding and every harness gap has a `title`: one sentence within 60 characters, with no full stop,
+backtick or file path. A finding's says what is wrong, a gap's the mistake it prevents. The test: someone who reads
+only this line knows what the problem is.
+- Good: "Missing items are refused with the wrong status and code"
+- Bad: "Problem in the error handling of `items.ts`."
+
+A gap also lists in `prevents` the numbers of the findings it would have prevented, and in `repeats` the earlier
+issues with the same mistake ([`references/harness-gaps.md`](references/harness-gaps.md)).
+
 **Before you finish, run the check, and do not finish until it passes.** The script is
 `scripts/check-review-json.mjs`, in this skill's folder beside this `SKILL.md`; it needs Node and nothing else:
 
@@ -92,10 +102,11 @@ node <this skill's folder>/scripts/check-review-json.mjs REVIEW.json
 It prints `REVIEW.json: ok` and exits 0 when Everdict can read the file. Otherwise it prints each wrong field and what
 it must be, and exits non-zero: fix the file and run it again. A line starting `warning:` (a text over 4000
 characters, more than 50 findings, a field the shape does not name, a `critical` finding with no `criticalReason`, no gap
-and no `noGapWhy`) does not fail it: Everdict cuts what is over and ignores what it does not know, but fix the warning anyway. Parsing the file as JSON is not
-the check; this is.
+and no `noGapWhy`, problems with no `stage2`, a title missing or over 60 characters, a `prevents` or `repeats` that does
+not hold) does not fail it: Everdict cuts what is over and ignores what it cannot use, but fix the warning anyway.
+Parsing the file as JSON is not the check; this is.
 
-Write `what`, `why`, `fix`, `proposal` and `noGapWhy` in the language the person reads Everdict in (`get_profile`, its
+Write `title`, `what`, `why`, `fix`, `proposal` and `noGapWhy` in the language the person reads Everdict in (`get_profile`, its
 `locale`; with none, the language they speak to you in), plain and short, what is wrong first. Keys, kinds,
 severities, file paths and ids stay as they are.
 

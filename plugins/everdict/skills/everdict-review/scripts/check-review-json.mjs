@@ -9,7 +9,8 @@
 //   not to write: a text over 4000 characters, more than 50 findings or gaps, more than 20 evidence items, a plainMistakes
 //   number past the findings (the api drops these and marks the file cut); a field the shape does not name (ignored by the
 //   api); a critical finding with no criticalReason (the api reads null; the docs say it is always there); no gap and no
-//   noGapWhy (the api reads null; the docs ask for the reason).
+//   noGapWhy (the api reads null; the docs ask for the reason); problems with no stage2 (the harness stage was skipped).
+//   The fields of EVE-1175 (title, prevents, repeats) only ever warn: the api ignores what it cannot use of them.
 // What the api also accepts, so this check does too: an empty text, an omitted or null stage2, a null line (the whole
 //   file), a finding's optional "repository" (text or null), an evidence item that is a number, an empty evidence list.
 // A change to either api file changes this script, SKILL.md and references/review-json.md together.
@@ -25,10 +26,11 @@ export const MAX_FINDINGS = 50;
 export const MAX_GAPS = 50;
 export const MAX_EVIDENCE = 20;
 export const MAX_TEXT = 4000;
+export const MAX_TITLE = 60;
 export const MAX_FILE_CHARS = 2_000_000;
 
-const FINDING_FIELDS = ["repository", "file", "line", "kind", "severity", "criticalReason", "what", "why", "fix"];
-const GAP_FIELDS = ["repository", "harnessFile", "kind", "evidence", "proposal"];
+const FINDING_FIELDS = ["title", "repository", "file", "line", "kind", "severity", "criticalReason", "what", "why", "fix"];
+const GAP_FIELDS = ["title", "repository", "harnessFile", "kind", "evidence", "proposal", "prevents", "repeats"];
 
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 const show = (value) => (typeof value === "string" ? JSON.stringify(value) : JSON.stringify(value) ?? String(value));
@@ -48,6 +50,24 @@ export function checkReview(review) {
     if (value.length > MAX_TEXT) {
       warnings.push(`${path}: is ${value.length} characters; the reader keeps ${MAX_TEXT} and cuts the rest`);
     }
+  };
+  const title = (value, path) => {
+    if (value === undefined || value === null || (typeof value === "string" && value.trim() === "")) {
+      warnings.push(`${path}: is missing; say in one sentence, within ${MAX_TITLE} characters, what is wrong`);
+    } else if (typeof value !== "string") {
+      warnings.push(`${path}: must be a string, got ${show(value)}; the reader ignores it`);
+    } else if (value.length > MAX_TITLE) {
+      warnings.push(`${path}: is ${value.length} characters; keep it within ${MAX_TITLE}`);
+    }
+  };
+  // An optional list: left out or null is none, and a wrong one is only warned about.
+  const list = (value, path, what, each) => {
+    if (value === undefined || value === null) return;
+    if (!Array.isArray(value)) {
+      warnings.push(`${path}: must be an array of ${what}, got ${show(value)}; the reader ignores it`);
+      return;
+    }
+    value.forEach((item, index) => each(item, `${path}[${index}]`));
   };
   const member = (value, list, path) => {
     if (!list.includes(value)) errors.push(`${path}: must be one of ${oneOf(list)}, got ${show(value)}`);
@@ -97,6 +117,7 @@ export function checkReview(review) {
       return;
     }
     onlyFields(finding, FINDING_FIELDS, path);
+    title(finding.title, `${path}.title`);
     if (finding.repository !== undefined && finding.repository !== null) text(finding.repository, `${path}.repository`);
     text(finding.file, `${path}.file`);
     if (finding.line !== null && (!Number.isInteger(finding.line) || finding.line < 1)) {
@@ -120,6 +141,9 @@ export function checkReview(review) {
 
   const stage2 = review.stage2;
   // The api reads an omitted stage2 as null.
+  if (outcome === "problems" && (stage2 === undefined || stage2 === null)) {
+    warnings.push(`stage2: is missing with problems found; write it with "harnessGaps" and "plainMistakes", and when there is no gap say why in "noGapWhy"`);
+  }
   if (stage2 !== undefined && stage2 !== null) {
     if (outcome === "pass") {
       errors.push(`stage2: must be null when stage1.outcome is "pass"`);
@@ -146,6 +170,21 @@ export function checkReview(review) {
             return;
           }
           onlyFields(gap, GAP_FIELDS, path);
+          title(gap.title, `${path}.title`);
+          list(gap.prevents, `${path}.prevents`, "finding numbers", (number, at) => {
+            if (!Number.isInteger(number) || number < 1) {
+              warnings.push(`${at}: must be a finding's position counted from 1, got ${show(number)}`);
+            } else if (number > kept) {
+              warnings.push(`${at}: is ${number}, past the ${kept} findings`);
+            } else if (Array.isArray(stage2.plainMistakes) && stage2.plainMistakes.includes(number)) {
+              warnings.push(`${at}: finding ${number} is also in plainMistakes; a finding a gap prevents is no plain mistake`);
+            }
+          });
+          list(gap.repeats, `${path}.repeats`, "issue identifiers", (issue, at) => {
+            if (typeof issue !== "string" || issue.trim() === "") {
+              warnings.push(`${at}: must be an issue's identifier such as "EVE-876", got ${show(issue)}`);
+            }
+          });
           text(gap.repository, `${path}.repository`);
           text(gap.harnessFile, `${path}.harnessFile`);
           member(gap.kind, GAP_KINDS, `${path}.kind`);

@@ -189,10 +189,23 @@ test("problems with no finding is refused", () => {
   refused(review, "stage1.findings", "at least one");
 });
 
-test("problems with stage2 null is readable (a trace that could not be read leaves no gap)", () => {
-  const review = problems();
-  review.stage2 = null;
-  assert.deepEqual(errorsOf(review), []);
+test("problems with stage2 null or left out is readable but warned about: stage 2 was skipped (EVE-1159, F4)", () => {
+  for (const skip of [(review) => { review.stage2 = null; }, (review) => delete review.stage2]) {
+    const review = problems();
+    skip(review);
+    const { errors, warnings } = checkReview(review);
+    assert.deepEqual(errors, []);
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], /^stage2: .*noGapWhy/);
+  }
+});
+
+test("pass with stage2 null or left out has no warning (F5)", () => {
+  for (const skip of [(review) => { review.stage2 = null; }, (review) => delete review.stage2]) {
+    const review = nothing();
+    skip(review);
+    assert.deepEqual(checkReview(review), { errors: [], warnings: [] });
+  }
 });
 
 test("no gap with no noGapWhy is readable but warned about; noGapWhy says it, and must be a text", () => {
@@ -266,10 +279,104 @@ test("a text over 4000 characters, or more than 50 findings, warns and still pas
 
   const many = problems();
   many.stage1.findings = Array.from({ length: 51 }, () => clone(many.stage1.findings[1]));
-  many.stage2 = null;
+  many.stage2 = { harnessGaps: [], plainMistakes: [], noGapWhy: "Small slips, each seen once." };
   result = checkReview(many);
   assert.deepEqual(result.errors, []);
   assert.equal(result.warnings.length, 1);
+});
+
+test("an old file with none of the new fields is readable, with a missing title warned about on each finding and gap (F1)", () => {
+  const review = problems();
+  for (const finding of review.stage1.findings) delete finding.title;
+  for (const gap of review.stage2.harnessGaps) {
+    delete gap.title;
+    delete gap.prevents;
+    delete gap.repeats;
+  }
+  const { errors, warnings } = checkReview(review);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(
+    warnings.map((line) => line.split(":")[0]),
+    ["stage1.findings[0].title", "stage1.findings[1].title", "stage1.findings[2].title", "stage2.harnessGaps[0].title"],
+  );
+});
+
+test("the problems example writes every new field (F2)", () => {
+  const { stage1, stage2 } = problems();
+  for (const finding of stage1.findings) assert.equal(typeof finding.title, "string");
+  for (const gap of stage2.harnessGaps) {
+    assert.equal(typeof gap.title, "string");
+    assert.ok(gap.prevents.length > 0);
+    assert.ok(gap.repeats.length > 0);
+  }
+});
+
+const warnedOnce = (review, path) => {
+  const { errors, warnings } = checkReview(review);
+  assert.deepEqual(errors, []);
+  assert.equal(warnings.length, 1, warnings.join(" | "));
+  assert.ok(warnings[0].startsWith(`${path}:`), warnings[0]);
+};
+
+test("a title that is empty, over 60 characters or no text is warned about, never refused", () => {
+  const exact = problems();
+  exact.stage1.findings[0].title = "x".repeat(60);
+  assert.deepEqual(checkReview(exact), { errors: [], warnings: [] });
+  for (const title of [null, "", "  ", "x".repeat(61), 7, ["a"]]) {
+    let review = problems();
+    review.stage1.findings[0].title = title;
+    warnedOnce(review, "stage1.findings[0].title");
+    review = problems();
+    review.stage2.harnessGaps[0].title = title;
+    warnedOnce(review, "stage2.harnessGaps[0].title");
+  }
+});
+
+test("prevents naming a finding that is not there is warned about, exit 0 (F3)", () => {
+  const review = problems();
+  review.stage1.findings.length = 2;
+  review.stage2.plainMistakes = [2];
+  review.stage2.harnessGaps[0].prevents = [3];
+  warnedOnce(review, "stage2.harnessGaps[0].prevents[0]");
+  const file = join(mkdtempSync(join(tmpdir(), "review-json-prevents-")), "REVIEW.json");
+  writeFileSync(file, JSON.stringify(review));
+  const run = spawnSync(process.execPath, [script, file], { encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stderr, /warning: stage2\.harnessGaps\[0\]\.prevents\[0\]/);
+});
+
+test("prevents that overlaps plainMistakes, or is no list of finding numbers, is warned about", () => {
+  let review = problems();
+  review.stage2.harnessGaps[0].prevents = [1, 2];
+  warnedOnce(review, "stage2.harnessGaps[0].prevents[1]");
+  for (const prevents of [1, "1", {}]) {
+    review = problems();
+    review.stage2.harnessGaps[0].prevents = prevents;
+    warnedOnce(review, "stage2.harnessGaps[0].prevents");
+  }
+  for (const number of ["1", 0, 1.5, null]) {
+    review = problems();
+    review.stage2.harnessGaps[0].prevents = [number];
+    warnedOnce(review, "stage2.harnessGaps[0].prevents[0]");
+  }
+});
+
+test("repeats that is no list of issue identifiers is warned about; an empty one or none is not", () => {
+  for (const repeats of [[], undefined]) {
+    const review = problems();
+    review.stage2.harnessGaps[0].repeats = repeats;
+    assert.deepEqual(checkReview(review), { errors: [], warnings: [] });
+  }
+  for (const repeats of ["EVE-876", 3]) {
+    const review = problems();
+    review.stage2.harnessGaps[0].repeats = repeats;
+    warnedOnce(review, "stage2.harnessGaps[0].repeats");
+  }
+  for (const item of [876, "", null]) {
+    const review = problems();
+    review.stage2.harnessGaps[0].repeats = [item];
+    warnedOnce(review, "stage2.harnessGaps[0].repeats[0]");
+  }
 });
 
 test("something that is not the one object is refused", () => {
