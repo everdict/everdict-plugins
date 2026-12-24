@@ -135,10 +135,12 @@ number.
   only for a round that stands still; `read_evolution_cost` says what a loop spent, never when to stop it.
 - When a turn runs long, read what it is doing (`read_evolution_round_timeline`). Steer it with
   `guide_evolution_round`, or stop it with `interrupt_evolution_round`.
-- Guidance sent to a round that has already reported waits for the next turn to start, so accepting that round drops
-  it (EVE-720: a request for one more fix never reached the delegate). Before you accept a report, check whether
-  guidance is still waiting for the round; if it is, send the round back (reject in `review_evolution_round`) instead
-  of accepting.
+- Guidance the delegate has not taken waits for a next turn, so accepting the report drops it, and the autopilot
+  accepts without looking (EVE-720; EVE-1449: it came after the turn ended): after you send it, read its delivery with
+  `get_evolution_round_work`, and if the turn ended with it still waiting, reject in `review_evolution_round` at once,
+  so the next turn carries it, or file a follow-up issue if the change already landed. When a failed gate has already
+  sent the turn back by itself, your rejection is refused and never reaches the delegate: send its words as guidance,
+  and read in the round's work whether it was carried (2026-12-24).
 - The round pushes its work to its branch after each report by itself. Ask again by hand with
   `push_evolution_round` only when a push failed and its cause is gone.
 
