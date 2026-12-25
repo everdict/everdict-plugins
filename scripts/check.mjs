@@ -133,6 +133,16 @@ const PINNED = [
       { text: "An issue left with no project or no assignee says why in the brief's `why`.", min: 1 },
     ],
   },
+  // EVE-2072: a refused shape no real code has is no finding; the holes stay findings, so neither half goes alone.
+  {
+    file: "skills/everdict-review/references/findings.md",
+    sentences: [
+      { text: "A shape that is not in the repository's real code and is **refused** is not a finding.", min: 1 },
+      { text: "It is still a finding when an accepted shape lets wrong code pass.", min: 1 },
+      { text: "It is still a finding when a right shape that is in the repository's real code is refused.", min: 1 },
+      { text: "It is still a finding when a shape outside the list passes without being refused", min: 1 },
+    ],
+  },
   {
     file: "skills/setup/SKILL.md",
     sentences: [{ text: "never renews itself", min: 1 }],

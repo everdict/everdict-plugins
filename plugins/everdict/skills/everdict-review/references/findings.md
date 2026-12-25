@@ -41,6 +41,19 @@ it happens, from an input or a state someone can reach to the harm, written in `
 Not critical, whatever it looks like: a defect nobody can reach, a wrong message, slow code, a missing test, an
 untidy change to a trust-critical path with no wrong behaviour. Those are `major` or `minor`.
 
+## Structure checks
+A structure check (a structure test, a lint rule or a script that reads the shape of the code) may name the shapes it
+accepts in a closed list and refuse every other one, to be rewritten. For such a check:
+
+- A shape that is not in the repository's real code and is **refused** is not a finding.
+- It is still a finding when an accepted shape lets wrong code pass.
+- It is still a finding when a right shape that is in the repository's real code is refused.
+- It is still a finding when a shape outside the list passes without being refused; the `fix` is to refuse it, not to
+  teach the check to recognise it.
+
+In each of these three, `why` says where the shape is in the repository's real code. When you did not find it, say that
+you did not, and the finding is not `major`. A shape you planted in a copy to try the check is not real code.
+
 ## Writing one
 - `what` says what the code does, `why` says what follows from it (the path to the harm, for a critical one), `fix`
   says what to change, as far as the repository's rules let one say it.

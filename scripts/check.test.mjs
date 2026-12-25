@@ -113,3 +113,16 @@ for (const sentence of [
     assert.ok(result.stderr.includes(`lacks the pinned sentence (1x): "${sentence}"`), result.stderr);
   });
 }
+
+for (const sentence of [
+  "A shape that is not in the repository's real code and is **refused** is not a finding.",
+  "It is still a finding when an accepted shape lets wrong code pass.",
+  "It is still a finding when a right shape that is in the repository's real code is refused.",
+  "It is still a finding when a shape outside the list passes without being refused",
+]) {
+  test(`the structure-check sentence removed fails the check: ${sentence}`, () => {
+    const result = checkWithout("skills/everdict-review/references/findings.md", sentence);
+    assert.notEqual(result.status, 0);
+    assert.ok(result.stderr.includes(`lacks the pinned sentence (1x): "${sentence}"`), result.stderr);
+  });
+}
