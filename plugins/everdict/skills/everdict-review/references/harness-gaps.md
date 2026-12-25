@@ -43,7 +43,7 @@ The harness files themselves are in the checkout. A session with Everdict's tool
 | `stale-skill` | A skill or doc says something the code no longer does. | The delegate ran a command, named a path or a tool, or followed a step that fails or does not exist. Open both and quote the difference. |
 | `hard-to-find-doc` | The answer exists and the delegate did not reach it. | The delegate never opened the file that holds the answer, searched with other words, or read many files and guessed. Name the file, and what would have led the delegate there. |
 | `conflicting-rules` | Two instructions say opposite things. | The delegate hesitated, asked, disputed, or followed one and broke the other. Name both, with their files. |
-| `unchecked-rule` | The rule is clear and was in reach, and nothing fails when it is broken. | The delegate opened the rule, or it is in a file always loaded, and the code breaks it while every gate passed. Propose the check: a lint rule, a structure test, a hook or a gate step. |
+| `unchecked-rule` | The rule is clear and was in reach, and nothing fails when it is broken. | The delegate opened the rule, or it is in a file always loaded, and the code breaks it while every gate passed. Propose the check: a lint rule, a structure test, a hook or a gate step. Do not propose more samples or recognised shapes for a structure check beyond what [`findings.md`](findings.md#structure-checks) calls a finding. |
 
 ## Writing the gap
 - `title` is the mistake the gap prevents, in one sentence within 60 characters, with no full stop, backtick or file
