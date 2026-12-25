@@ -85,7 +85,7 @@ A change that added a route, whose parent issue's contract says the refusal for 
         "kind": "edge-case",
         "severity": "major",
         "what": "list() builds its page cursor from the last row's created_at only.",
-        "why": "Two items created in the same millisecond can fall on a page boundary, and the second is skipped.",
+        "why": "A bulk import gives all its items one created_at, so a user who imports more than a page never sees the rest in the list.",
         "fix": "Order and cut the cursor by created_at and id together."
       },
       {

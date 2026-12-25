@@ -112,8 +112,9 @@ severities, file paths and ids stay as they are.
 
 ## Rules
 - You read; you do not change the repository, and you do not run what the gates already ran.
-- A finding's severity is what it weighs for the people who deploy this, not how much you dislike it. When unsure
-  whether a finding is critical, it is `major`, and `why` says what would make it critical.
+- A finding's severity is who is hurt and how ([`references/findings.md`](references/findings.md)), not how much you
+  dislike it. When unsure whether a finding is critical, it is not: weigh it as `major` or `minor`, and `why` says what
+  would make it critical.
 - Say what you could not check. A diff too large to read in full or a commit you could not reach is said in the
   `why` of the finding it affects. A trace that is cut or missing is said in `noGapWhy` or in the `proposal` it
   weakens: it is not proof that the harness had no gap, and never a reason to guess one.
