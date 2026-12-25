@@ -18,8 +18,14 @@ Choose the one that names why it is a problem.
 | `severity` | Meaning |
 |---|---|
 | `critical` | One of the four things below, and it can happen in what would be deployed. Blocks the deploy. Carries a `criticalReason`. |
-| `major` | A person would send the change back: the plan is missed, or a reachable case gives a wrong result. Fixed soon, holds nothing. |
-| `minor` | Worth fixing, and would not hold a release by itself: a missing test of something small, a rule broken with no effect, a quality point. |
+| `major` | Not critical, and someone is hurt: `why` names a situation that will actually happen and what the user, the operator or the next change loses in it. A person would send the change back. Fixed soon, holds nothing. |
+| `minor` | Every other finding, worth fixing: one whose `why` cannot name both, whatever its `kind`, a missed part of the plan included. |
+
+- `major`, for example: a different value is stored or sent; something a person did disappears; a deploy or a run fails
+  for nothing.
+- `minor`, for example: a limit a decision record already states, said again; only a name in a document is wrong;
+  wrong words show for a moment, until the run ends; a list is cut short only on a very rare occasion; a small missing
+  test; a rule broken with no effect.
 
 ## The four criteria of critical
 A finding is `critical` only when it meets one of these, and `criticalReason` says which. Each needs the path by which
