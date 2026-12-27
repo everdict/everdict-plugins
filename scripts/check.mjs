@@ -141,6 +141,14 @@ const PINNED = [
       { text: "It is still a finding when an accepted shape lets wrong code pass.", min: 1 },
       { text: "It is still a finding when a right shape that is in the repository's real code is refused.", min: 1 },
       { text: "It is still a finding when a shape outside the list passes without being refused", min: 1 },
+      // EVE-2379: an answered point comes back only when the code differs from the answer.
+      { text: "is a finding only when the landed code differs from that answer", min: 1 },
+    ],
+  },
+  {
+    file: "skills/everdict-review/SKILL.md",
+    sentences: [
+      { text: "do not raise again what is answered for that place or criterion, unless the landed code differs", min: 1 },
     ],
   },
   {

@@ -57,4 +57,6 @@ you did not, and the finding is not `major`. A shape you planted in a copy to tr
 ## Writing one
 - `what` says what the code does, `why` says what follows from it (the path to the harm, for a critical one), `fix`
   says what to change, as far as the repository's rules let one say it.
+- What the task's "Already answered" settles for a place or criterion is a finding only when the landed code differs
+  from that answer, and `why` says how.
 - Order `findings` by harm, critical first. The numbers `plainMistakes` uses are positions in this list.

@@ -126,3 +126,14 @@ for (const sentence of [
     assert.ok(result.stderr.includes(`lacks the pinned sentence (1x): "${sentence}"`), result.stderr);
   });
 }
+
+for (const [file, sentence] of [
+  ["skills/everdict-review/SKILL.md", "do not raise again what is answered for that place or criterion, unless the landed code differs"],
+  ["skills/everdict-review/references/findings.md", "is a finding only when the landed code differs from that answer"],
+]) {
+  test(`the answered-finding sentence removed fails the check: ${file}`, () => {
+    const result = checkWithout(file, sentence);
+    assert.notEqual(result.status, 0);
+    assert.ok(result.stderr.includes(`lacks the pinned sentence (1x): "${sentence}"`), result.stderr);
+  });
+}

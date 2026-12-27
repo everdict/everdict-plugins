@@ -46,12 +46,14 @@ in your task, and the repositories are checked out. The tools named below are fo
    the report's own words are what the delegate says, not what the code does.
 3. Hold the diff against the plan (question 1), then against the repository's rules and the cases that will happen
    (question 2). What to call each problem, how hard it weighs, and which are critical:
-   [`references/findings.md`](references/findings.md).
+   [`references/findings.md`](references/findings.md). Before writing one, read "Already answered" if your task has
+   it: do not raise again what is answered for that place or criterion, unless the landed code differs from the answer
+   (`why` says how). Bodies under "Issues merged into this one" are part of the issue's plan (question 1).
 4. Every finding has a title (below) and names a file and a line, what is wrong, why it matters, and the fix. A finding with no place in the
    code, or no reason, is an opinion: leave it out.
 
-If you find nothing, the review is over: write `REVIEW.json` with `stage1.outcome` `pass`, `stage2` null, and stop.
-Do not read the trace to look for something to say. A clean change is the common case and the cheap one.
+If you find nothing, write `REVIEW.json` with `stage1.outcome` `pass` and `stage2` null, and stop: do not read the
+trace to look for something to say.
 
 ### Stage 2: the harness, only when stage 1 found problems
 This is what the review is for (owner, 2026-12-23): the fix repairs this change, and a stronger harness keeps the
