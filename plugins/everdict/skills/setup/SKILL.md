@@ -24,11 +24,18 @@ The server needs two things, the same in every agent:
 
 If the person has no key yet:
 1. In the Everdict web app, open **Settings › API keys** and create a key.
-2. Give it the permissions the work needs. A key with no permission named only reads members:
-   - look around: `products`, `evaluations`, `datasets`, `judges`, `issues`, `knowledge` at `read`
-   - run evaluations and record verdicts: `evaluations` at `write`
-   - register datasets or judges, file and work issues, share knowledge: `datasets`, `judges`, `issues`,
-     `knowledge` at `write`
+2. Give it the permissions the work needs. A key with no permission named only reads members. If the new-key window
+   offers a purpose, **Connect a coding agent** (Korean: **코딩 에이전트 연결**) picks everything below. If it does not,
+   or the person needs less, pick the permissions by hand:
+   - look around: `issues`, `comments`, `products`, `evaluations`, `datasets`, `judges`, `evolutions`, `views`,
+     `knowledge`, `files`, `teams`, `rubrics`, `workspace`, `members`, `models` at `read`
+   - also run evaluations and record verdicts: the same, with `evaluations` at `write`
+   - everything, issues, evolutions and knowledge included: `issues`, `comments`, `products`, `evaluations`,
+     `datasets`, `judges`, `evolutions`, `views`, `knowledge`, `files` at `write`; `teams`, `rubrics`, `workspace`,
+     `members`, `models` at `read`
+
+   Only an admin can put `files` at `write` on a key: anyone else picks `read`, and `write_file`, which uploads a spec,
+   is then refused.
 3. Copy the secret; it is shown once.
 
 Each person mints their own key. A shared key makes every write read as one person, and the others' work can no

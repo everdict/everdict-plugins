@@ -30,9 +30,12 @@ One folder serves each agent through its own manifest:
 | Cursor, others | none | by hand; copy `skills/` where the agent reads skills |
 
 ## Setup
-1. In the Everdict web app, open **Settings › API keys** and create a key with the permissions you want the session
-   to have (`evaluations`, `products`, `datasets`, `issues`, `knowledge`, … at `read`, or `write` to run and record).
-   Each person mints their own: a shared key makes everyone's work read as one person's.
+1. In the Everdict web app, open **Settings › API keys** and create a key. If the window offers a purpose, choose
+   **Connect a coding agent**. Otherwise, or to give less, pick the permissions for what the session will do (look
+   around, also run evaluations, or everything including issues and evolutions) as listed in step 2 of the
+   [setup skill](skills/setup/SKILL.md#2-mint-a-key). Only an admin can put `files` at `write` on a key; with `files`
+   at `read`, `write_file` is refused. Each person mints their own: a shared key makes everyone's work read as one
+   person's.
 2. Install for your agent:
    ```bash
    # Claude Code: set EVERDICT_MCP_URL and EVERDICT_API_KEY in your shell profile or ~/.claude/settings.json "env"
