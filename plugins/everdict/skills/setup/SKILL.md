@@ -34,8 +34,8 @@ If the person has no key yet:
      `datasets`, `judges`, `evolutions`, `views`, `knowledge`, `files` at `write`; `teams`, `rubrics`, `workspace`,
      `members`, `models` at `read`
 
-   Only an admin can put `files` at `write` on a key: anyone else picks `read`, and `write_file`, which uploads a spec,
-   is then refused.
+   A key can only carry what its maker's role can do: if the app refuses a permission, leave it out or ask someone who
+   can. With `files` at `read`, `write_file`, which uploads a spec, is refused.
 3. Copy the secret; it is shown once.
 
 Each person mints their own key. A shared key makes every write read as one person, and the others' work can no
