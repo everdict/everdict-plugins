@@ -165,9 +165,9 @@ known fix still goes through a delegated round, because its gates are what make 
    - Opening moves the issue to in progress by itself; do not move it again.
 5. **Delegate, round by round.** `delegate_evolution_round` names its model. The delegate already gets the cause and
    the spec from the evolution's design; the `hypothesis` says what this round tries.
-   - The turn makes the change the plan asks for and ends there: it runs no check, whole or narrowed (owner,
-     2026-12-30). The gates run on its report and the review reads the landed change. Never ask for a check in a
-     hypothesis, a constraint, guidance or a rejection.
+   - The turn makes the change the plan asks for and ends there. The only check it runs is the tests of the files it
+     changed and what they touch, as its brief says (owner, 2026-12-30): the gates run on its report and the review
+     reads the landed change. Never ask for another check in a hypothesis, a constraint, guidance or a rejection.
    - The delegate follows the repository's own `CLAUDE.md` and rules. Never replace them with a shorter rule of your
      own.
    - A round's work is the round's: read it with `get_evolution_round_work`, and supervise it with the round's

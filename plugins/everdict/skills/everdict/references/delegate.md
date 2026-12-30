@@ -4,12 +4,12 @@ The round's brief names the issue, its cause, the gates and what this round trie
 still holds in full. A delegate's sandbox usually has no plugin, so a supervisor makes sure the brief or the
 repository's `scripts/gates/README.md` says these.
 
-- Run no check in the turn (owner, 2026-12-30): no test, typecheck, lint, build or gate script, whole or narrowed to one
-  file, and ask no gate check. Make the change the plan asks for, write the tests it needs without running them, run
-  the repository's formatter once, commit and report. The round's gates run on your report by themselves, and a gate
-  not met comes back to you with what it said.
+- The only check you run is the tests of the files you changed and what they touch: no typecheck, lint, build, gate
+  script or whole suite (owner, 2026-12-30). The round's gates run once on your report by themselves, and a gate not
+  met comes back to you with what it said. Ask no gate check of your own to run them first: it runs the same gates a
+  second time on the same work.
 - Follow the repository's `CLAUDE.md` and the rules for the files you edit. Of its verification procedure, do the
-  reading steps and skip the ones that run a check.
+  reading steps.
 - A requirement you cannot build, or one that collides with a constraint, is a round question; do not put the part
   off or leave it out in silence. A small default the brief leaves open you decide yourself, the simplest and safest
   one, and say it in the report. Never ask whether a choice you already made is acceptable.
@@ -17,8 +17,8 @@ repository's `scripts/gates/README.md` says these.
 - Commit as you go, one commit per part, with the reason in the body. The platform pushes the round's branch after
   each report.
 - The sandbox has no database, no container runtime and no third-party service unless the brief says otherwise.
-- Report what you changed and, for each changed behaviour, the test you wrote. A criterion only a check can decide is
-  answered "unknown".
+- Report what you changed and the tests you ran with their results. A criterion only a check you do not run can decide
+  is answered "unknown".
 - A gate that cannot pass on any correct change is disputed with what you observed on the baseline. Never change
   unrelated code or wording to satisfy it.
 - Stay inside the frame's allowed paths. A change a convention requires outside them is said in the report.

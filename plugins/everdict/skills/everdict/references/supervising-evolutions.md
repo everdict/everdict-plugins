@@ -20,9 +20,10 @@ trust-breaking defects.
   whose gates are met lands, and the landed change is reviewed afterwards as its own workload, with the
   `everdict-review` skill (owner, 2026-12-19). Its findings become an issue and never reach the delegate.
 - Open with `retryOnGates: 5`, so a report whose gates are not met goes back to its delegate with what they said. The
-  delegate runs no check in its turn (owner, 2026-12-30): the gates run once on its report. On 2026-12-30 one turn spent
-  53 of the 58 minutes its tools ran on checks of its own and found no defect of the product; asking gate checks of its
-  own before had made turns three times as long and the gates passed no more often (EVE-446, 2026-12-17).
+  delegate runs only the tests of the files it changed and what they touch (owner, 2026-12-30): the gates run once on
+  its report. On 2026-12-30 one turn spent 53 of the 58 minutes its tools ran on checks of its own and found no defect
+  of the product; asking gate checks of its own before had made turns three times as long and the gates passed no more
+  often (EVE-446, 2026-12-17).
 
 ## A change across repositories
 A loop works one repository, so a change that touches several is a parent issue and one child issue per repository
@@ -86,9 +87,9 @@ A gate that asks "was it built?" passes code that is built wrong.
   requirement gate.
 
 ## 2. The brief keeps the repository's own procedure
-- **Ask for no check in the turn** (owner, 2026-12-30). Never write a constraint, a hypothesis, guidance or a rejection
-  that tells the delegate to run, watch or repeat a test, a typecheck, a lint, a build or a gate. The brief says so
-  already, and the sandbox refuses them.
+- **Add no check to the turn** (owner, 2026-12-30). The brief asks for the tests of the files changed and what they
+  touch, and nothing else. Never write a constraint, a hypothesis, guidance or a rejection that tells the delegate to
+  run a typecheck, a lint, a build, a gate or a wider suite, or to repeat a run.
 - **Do not replace the repository's own checklist.** The delegate follows its `CLAUDE.md` and does the reading steps of
   its verification skill: the work types found, the rules read, the review pass. In EVO-13 the delegate never opened
   that checklist, which already named every defect class that shipped.
@@ -176,8 +177,9 @@ them held one evolution for over three hours.
   Forgejo call passed every gate but was refused by a real Forgejo on every pull request: it sent a wrong body key,
   and the repository setting it needs is off by default. SQL the round adds runs against a real database the same
   way.
-- **A report names no check it ran, and that is right** (owner, 2026-12-30). Never send a report back for a check it did
-  not run. When a change needs one its gates do not make, ask it yourself with `request_gate_check`.
+- **A report that ran only its targeted tests is right** (owner, 2026-12-30). Never send one back for a typecheck, a
+  lint, a smoke or a suite it did not run. When a change needs a check its gates do not make, ask it yourself with
+  `request_gate_check`.
 - **Trust-critical paths get an independent review before you settle.** These are access, landing and merging,
   fact handlers and loops, migrations, and anything automatic that acts for a person. Hand a fresh agent the diff
   and the spec, not your own conclusions. Ask it for findings with file and line. Verify each finding in the code
@@ -188,7 +190,7 @@ them held one evolution for over three hours.
 - **A round has no review actor** (owner, 2026-12-19). A report whose gates are met is accepted, and what a review
   finds after the landing never goes back to the delegate (section 6). Rounds opened before that date may still name
   a `reviewActor`: its findings reached the delegate by themselves, and a blocker or a major sent the report back.
-- **The brief already names the allowed paths and the rules to read, and says to run no check.** Do not repeat them in
+- **The brief already names the allowed paths, the rules to read and the tests to run.** Do not repeat them in
   constraints; spend constraints on what only this change needs.
 - **A close is the prune.** A round you give up is `prune_evolution_round`, which closes its work and frees its
   branch. There is no separate tool to close the work.
