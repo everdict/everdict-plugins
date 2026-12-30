@@ -20,9 +20,9 @@ trust-breaking defects.
   whose gates are met lands, and the landed change is reviewed afterwards as its own workload, with the
   `everdict-review` skill (owner, 2026-12-19). Its findings become an issue and never reach the delegate.
 - Open with `retryOnGates: 5`, so a report whose gates are not met goes back to its delegate with what they said. The
-  delegate runs only targeted checks and leaves the full ones to the round's gates, which run once on its report.
-  Telling it to ask gate checks of its own ran every gate twice on the same work (EVE-446, 2026-12-17): turns took
-  three times as long and the round's gates passed no more often.
+  delegate runs no check in its turn (owner, 2026-12-30): the gates run once on its report. On 2026-12-30 one turn spent
+  53 of the 58 minutes its tools ran on checks of its own and found no defect of the product; asking gate checks of its
+  own before had made turns three times as long and the gates passed no more often (EVE-446, 2026-12-17).
 
 ## A change across repositories
 A loop works one repository, so a change that touches several is a parent issue and one child issue per repository
@@ -86,12 +86,13 @@ A gate that asks "was it built?" passes code that is built wrong.
   requirement gate.
 
 ## 2. The brief keeps the repository's own procedure
-- **Do not override the repository's verification procedure.** Tell the delegate to follow its `CLAUDE.md` and
-  verification skill. Ask the report for that skill's numbers: the work types found, the rules checked, the review
-  pass, and the checks it skipped. In EVO-13 the brief said "run the tests you touch". The delegate never opened the
-  repository's checklist, which already named every defect class that shipped.
-- Constraints that keep a turn cheap: no subagents, targeted tests while iterating (the full suite is a gate), and
-  one commit per part.
+- **Ask for no check in the turn** (owner, 2026-12-30). Never write a constraint, a hypothesis, guidance or a rejection
+  that tells the delegate to run, watch or repeat a test, a typecheck, a lint, a build or a gate. The brief says so
+  already, and the sandbox refuses them.
+- **Do not replace the repository's own checklist.** The delegate follows its `CLAUDE.md` and does the reading steps of
+  its verification skill: the work types found, the rules read, the review pass. In EVO-13 the delegate never opened
+  that checklist, which already named every defect class that shipped.
+- Constraints that keep a turn cheap: no subagents, and one commit per part.
 - **Decide in the brief what you would be asked.** Every question stops the round until you answer it. From 2026-12-15
   to 2026-12-18, most delegates' questions asked whether a choice they had already made was acceptable: a new field,
   a default value, a case the spec left open. Each held its round for minutes to hours. Name the defaults, the
@@ -175,8 +176,8 @@ them held one evolution for over three hours.
   Forgejo call passed every gate but was refused by a real Forgejo on every pull request: it sent a wrong body key,
   and the repository setting it needs is off by default. SQL the round adds runs against a real database the same
   way.
-- **A check the report says it skipped is a finding.** Examples: smoke not run, the full suite not run, a manual
-  check not done. Decide on it before you accept. Do not let it pass in silence.
+- **A report names no check it ran, and that is right** (owner, 2026-12-30). Never send a report back for a check it did
+  not run. When a change needs one its gates do not make, ask it yourself with `request_gate_check`.
 - **Trust-critical paths get an independent review before you settle.** These are access, landing and merging,
   fact handlers and loops, migrations, and anything automatic that acts for a person. Hand a fresh agent the diff
   and the spec, not your own conclusions. Ask it for findings with file and line. Verify each finding in the code
@@ -187,8 +188,8 @@ them held one evolution for over three hours.
 - **A round has no review actor** (owner, 2026-12-19). A report whose gates are met is accepted, and what a review
   finds after the landing never goes back to the delegate (section 6). Rounds opened before that date may still name
   a `reviewActor`: its findings reached the delegate by themselves, and a blocker or a major sent the report back.
-- **The brief already asks the delegate to run the profile's gate scripts and read the repository's own rules**
-  (its `CLAUDE.md`) before it reports. Do not repeat them in constraints; spend constraints on what only this change needs.
+- **The brief already names the allowed paths and the rules to read, and says to run no check.** Do not repeat them in
+  constraints; spend constraints on what only this change needs.
 - **A close is the prune.** A round you give up is `prune_evolution_round`, which closes its work and frees its
   branch. There is no separate tool to close the work.
 - **A broken gate is conceded, not bent.** The delegate files a dispute, and you concede it with

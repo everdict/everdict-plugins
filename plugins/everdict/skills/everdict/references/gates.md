@@ -28,9 +28,9 @@ script reaches only evolutions opened after it. A gate runs on each report, or o
   asked for, and a command-line flag overrides that.
 
 ### Heavy commands
-`scripts/gates/heavy.json` lists the commands a delegate's sandbox refuses, since that sandbox is sized for editing.
-The delegate leaves them to the round's gates, which run once on its report. A command narrowed to the files changed
-is another command and runs.
+A delegate runs no check in its turn, whole or narrowed (owner, 2026-12-30), and its sandbox refuses them: that sandbox
+is sized for editing and held for the whole turn. `scripts/gates/heavy.json` lists the repository's other commands it
+refuses.
 
 A supervising session does not run them on its own machine either. That includes a whole typecheck, the whole
 suite, a smoke run, and a gate script run on a scratch worktree. Send them to `request_gate_check` with the trial

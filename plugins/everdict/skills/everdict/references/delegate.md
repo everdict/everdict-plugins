@@ -4,21 +4,21 @@ The round's brief names the issue, its cause, the gates and what this round trie
 still holds in full. A delegate's sandbox usually has no plugin, so a supervisor makes sure the brief or the
 repository's `scripts/gates/README.md` says these.
 
-- Follow the repository's `CLAUDE.md`, the rules for the files you edit and its verification procedure. The gates are
-  what the round is measured on, not a replacement for those checks.
+- Run no check in the turn (owner, 2026-12-30): no test, typecheck, lint, build or gate script, whole or narrowed to one
+  file, and ask no gate check. Make the change the plan asks for, write the tests it needs without running them, run
+  the repository's formatter once, commit and report. The round's gates run on your report by themselves, and a gate
+  not met comes back to you with what it said.
+- Follow the repository's `CLAUDE.md` and the rules for the files you edit. Of its verification procedure, do the
+  reading steps and skip the ones that run a check.
 - A requirement you cannot build, or one that collides with a constraint, is a round question; do not put the part
   off or leave it out in silence. A small default the brief leaves open you decide yourself, the simplest and safest
   one, and say it in the report. Never ask whether a choice you already made is acceptable.
 - A fix carries a test that fails without it.
 - Commit as you go, one commit per part, with the reason in the body. The platform pushes the round's branch after
   each report.
-- Run the checks narrowed to the files you changed. The full typecheck, lint and suite are the round's gates, which run
-  once on your report; a gate not met comes back to you with what it said. Ask no gate check of your own to run them
-  first: it runs the same gates a second time on the same work.
-- The sandbox has no database, no container runtime and no third-party service unless the brief says otherwise. Name
-  each check that needed one as not run.
-- Report each criterion answered from what you ran: the commands with their results, the full checks you left to the
-  gates, and every check skipped with why. A report filed while its checks are pending is sent back.
+- The sandbox has no database, no container runtime and no third-party service unless the brief says otherwise.
+- Report what you changed and, for each changed behaviour, the test you wrote. A criterion only a check can decide is
+  answered "unknown".
 - A gate that cannot pass on any correct change is disputed with what you observed on the baseline. Never change
   unrelated code or wording to satisfy it.
 - Stay inside the frame's allowed paths. A change a convention requires outside them is said in the report.
