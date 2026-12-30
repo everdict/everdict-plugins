@@ -20,7 +20,7 @@ trust-breaking defects.
   whose gates are met lands, and the landed change is reviewed afterwards as its own workload, with the
   `everdict-review` skill (owner, 2026-12-19). Its findings become an issue and never reach the delegate.
 - Open with `retryOnGates: 5`, so a report whose gates are not met goes back to its delegate with what they said. The
-  delegate runs only the tests of the files it changed and what they touch (owner, 2026-12-30): the gates run once on
+  delegate runs only the tests of the files it changed (owner, 2026-12-30): the gates run once on
   its report. On 2026-12-30 one turn spent 53 of the 58 minutes its tools ran on checks of its own and found no defect
   of the product; asking gate checks of its own before had made turns three times as long and the gates passed no more
   often (EVE-446, 2026-12-17).
@@ -87,8 +87,8 @@ A gate that asks "was it built?" passes code that is built wrong.
   requirement gate.
 
 ## 2. The brief keeps the repository's own procedure
-- **Add no check to the turn** (owner, 2026-12-30). The brief asks for the tests of the files changed and what they
-  touch, and nothing else. Never write a constraint, a hypothesis, guidance or a rejection that tells the delegate to
+- **Add no check to the turn** (owner, 2026-12-30). The brief asks for the tests of the files changed and
+  nothing else. Never write a constraint, a hypothesis, guidance or a rejection that tells the delegate to
   run a typecheck, a lint, a build, a gate or a wider suite, or to repeat a run.
 - **Do not replace the repository's own checklist.** The delegate follows its `CLAUDE.md` and does the reading steps of
   its verification skill: the work types found, the rules read, the review pass. In EVO-13 the delegate never opened

@@ -4,10 +4,10 @@ The round's brief names the issue, its cause, the gates and what this round trie
 still holds in full. A delegate's sandbox usually has no plugin, so a supervisor makes sure the brief or the
 repository's `scripts/gates/README.md` says these.
 
-- The only check you run is the tests of the files you changed and what they touch: no typecheck, lint, build, gate
-  script or whole suite (owner, 2026-12-30). The round's gates run once on your report by themselves, and a gate not
-  met comes back to you with what it said. Ask no gate check of your own to run them first: it runs the same gates a
-  second time on the same work.
+- The only check you run is the tests of the files you changed, each test file by its path: no tests of other files
+  that use yours (`vitest related`), whole folder, typecheck, lint, build or gate script (owner, 2026-12-30). The
+  round's gates run once on your report by themselves, and a gate not met comes back to you with what it said. Ask no
+  gate check of your own to run them first: it runs the same gates a second time on the same work.
 - Follow the repository's `CLAUDE.md` and the rules for the files you edit. Of its verification procedure, do the
   reading steps.
 - A requirement you cannot build, or one that collides with a constraint, is a round question; do not put the part

@@ -29,8 +29,8 @@ script reaches only evolutions opened after it. A gate runs on each report, or o
 
 ### Heavy commands
 `scripts/gates/heavy.json` lists the commands a delegate's sandbox refuses, since that sandbox is sized for editing.
-The delegate leaves them to the round's gates, which run once on its report. A test command narrowed to the files
-changed is another command and runs; it is the only check a delegate runs (owner, 2026-12-30).
+The delegate leaves them to the round's gates, which run once on its report. A narrowed command is another command and
+is not refused, but the only check a delegate runs is the tests of the files it changed (owner, 2026-12-30).
 
 A supervising session does not run them on its own machine either. That includes a whole typecheck, the whole
 suite, a smoke run, and a gate script run on a scratch worktree. Send them to `request_gate_check` with the trial

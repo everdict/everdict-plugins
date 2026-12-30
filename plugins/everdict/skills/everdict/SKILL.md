@@ -166,7 +166,7 @@ known fix still goes through a delegated round, because its gates are what make 
 5. **Delegate, round by round.** `delegate_evolution_round` names its model. The delegate already gets the cause and
    the spec from the evolution's design; the `hypothesis` says what this round tries.
    - The turn makes the change the plan asks for and ends there. The only check it runs is the tests of the files it
-     changed and what they touch, as its brief says (owner, 2026-12-30): the gates run on its report and the review
+     changed, as its brief says (owner, 2026-12-30): the gates run on its report and the review
      reads the landed change. Never ask for another check in a hypothesis, a constraint, guidance or a rejection.
    - The delegate follows the repository's own `CLAUDE.md` and rules. Never replace them with a shorter rule of your
      own.
